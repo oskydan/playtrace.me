@@ -1,0 +1,15 @@
+import i18n from '../i18n'
+
+/** Which regional format each language uses for dates and numbers (English uses day-month order). */
+const formatLocales: Record<string, string> = { en: 'en-GB' }
+const locale = () => formatLocales[i18n.language] ?? i18n.language
+
+/** "12 Dec" in the current language. */
+export function formatShortDate(iso: string): string {
+  const d = new Date(iso + 'T12:00:00Z')
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d)
+}
+
+export function formatNumber(v: number, digits = 0): string {
+  return new Intl.NumberFormat(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
+}
