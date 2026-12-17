@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { POSITIONS, type Player } from '../data/types'
+import { AGE_GROUPS, POSITIONS, type Player } from '../data/types'
 import { Icon } from '../components/Icon'
 import { Select } from '../components/Select'
 import { columnById } from './columns'
 import { optionLabel } from './labels'
+import { positionOption } from './positionOption'
 
 /** Fields that make sense to change for many matches at once, and their choices. */
-export const BULK_FIELDS = ['competition', 'homeAway', 'team', 'position'] as const
+export const BULK_FIELDS = ['competition', 'homeAway', 'team', 'age', 'position'] as const
 export type BulkField = (typeof BULK_FIELDS)[number]
 
 export function bulkChoices(field: BulkField, player: Player): string[] {
@@ -15,6 +16,7 @@ export function bulkChoices(field: BulkField, player: Player): string[] {
     case 'competition': return ['league', 'cup', 'tournament', 'friendly']
     case 'homeAway': return ['home', 'away']
     case 'team': return player.teams.map((tm) => tm.id)
+    case 'age': return [...AGE_GROUPS]
     case 'position': return POSITIONS
   }
 }
@@ -53,7 +55,7 @@ export function SelectionBar({ count, player, onSet, onExport, onDelete, onClear
         <Select
           label={t('select.value')}
           value={current}
-          options={choices.map((v) => ({ value: v, label: label(field, v) }))}
+          options={choices.map((v) => (field === 'position' ? positionOption(v, t) : { value: v, label: label(field, v) }))}
           onChange={setValue}
           width={200}
         />

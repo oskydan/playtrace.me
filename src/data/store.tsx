@@ -12,7 +12,7 @@ import { reducer, type Change } from './history'
 
 export type LoadState<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T }
 
-const STORAGE_KEY = 'playtrace.demo.matches.v4'
+const STORAGE_KEY = 'playtrace.demo.matches.v5'
 
 function loadSaved(): Match[] {
   try {

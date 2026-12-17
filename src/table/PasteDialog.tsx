@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select } from '../components/Select'
 import { useTranslation } from 'react-i18next'
-import type { Match, Player } from '../data/types'
+import { ageGroupFor, type Match, type Player } from '../data/types'
 import { newId } from '../data/store'
 import { columnsFor } from './columns'
 import { EDITABLE, parseCell, parseTSV } from './parse'
@@ -21,6 +21,7 @@ const ALIASES: Record<string, string[]> = {
   homeAway: ['h/a', 'home/away', 'home or away', 'venue'],
   competition: ['competition', 'comp', 'type', 'league'],
   team: ['team', 'our team', 'komanda'],
+  age: ['age', 'age group', 'agegroup', 'vecums'],
   position: ['position', 'pos'],
   score: ['score', 'result', 'final'],
   goals: ['g', 'goals', 'goal'],
@@ -92,6 +93,8 @@ export function PasteDialog({ player, existing, initialText, onAdd, onClose }: P
             cells.push({ text: raw, error: t(`edit.errors.${res.error}`) })
           }
         }
+        // Without an Age column, work it out from the date and the player's birth year.
+        if (match.date && !mapping.includes('age')) match = { ...match, ageGroup: ageGroupFor(player.birthYear, match.date) }
         const missing = (['date', 'opponent'] as const).filter((k) => !match[k])
         if (missing.length) return { cells, problem: t('paste.missing', { fields: missing.map((k) => t(`columnTitles.${k}`).toLowerCase()).join(', ') }) }
         if (bad) return { cells, problem: t('paste.problem') }

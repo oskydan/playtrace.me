@@ -40,6 +40,7 @@ export const allColumns: Column[] = [
   { id: 'homeAway', type: 'set', group: 'shared', align: 'left', width: 72, filterable: true, value: (m) => m.homeAway },
   { id: 'competition', type: 'set', group: 'shared', align: 'left', width: 112, filterable: true, value: (m) => m.competition },
   { id: 'team', type: 'set', group: 'shared', align: 'left', width: 200, filterable: true, value: (m) => m.teamId },
+  { id: 'age', type: 'set', group: 'shared', align: 'left', width: 72, filterable: true, value: (m) => m.ageGroup },
   { id: 'position', type: 'set', group: 'shared', align: 'left', width: 92, filterable: true, value: (m) => m.position },
   { id: 'result', type: 'set', group: 'shared', align: 'left', width: 92, filterable: true, value: (m) => result(m) },
   {

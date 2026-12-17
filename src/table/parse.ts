@@ -2,7 +2,7 @@
  * Turns what a parent types or pastes into match values.
  * Accepts the many ways people write dates, scores and names, and explains what went wrong when it can't.
  */
-import type { Competition, DecidedIn, HomeAway, Match, Player, Position } from '../data/types'
+import { AGE_GROUPS, type AgeGroup, type Competition, type DecidedIn, type HomeAway, type Match, type Player, type Position } from '../data/types'
 
 export type ParseResult = { ok: true; patch: Partial<Match> } | { ok: false; error: string }
 
@@ -72,12 +72,20 @@ const homeAwayChoices: Record<HomeAway, string[]> = { home: ['home', 'h'], away:
 const competitionChoices: Record<Competition, string[]> = {
   league: ['league'], cup: ['cup'], tournament: ['tournament'], friendly: ['friendly', 'exhibition'],
 }
+/** Reads "U12", "u 12", "12" or "Senior" / "Adult". */
+export function parseAgeGroup(s: string): AgeGroup | undefined {
+  const x = s.trim().toLowerCase().replace(/\s+/g, '')
+  if (x === 'senior' || x === 'adult' || x === 'adults' || x === 'men' || x === 'women') return 'senior'
+  const m = /^u?(\d{1,2})$/.exec(x)
+  const v = m && `U${Number(m[1])}`
+  return v && (AGE_GROUPS as readonly string[]).includes(v) ? (v as AgeGroup) : undefined
+}
+
 const positionChoices: Record<Position, string[]> = {
   forward: ['forward', 'f', 'fw'],
   center: ['center', 'centre', 'c'],
   leftWing: ['left wing', 'lw', 'left forward', 'lf'],
   rightWing: ['right wing', 'rw', 'right forward', 'rf'],
-  defence: ['defence', 'defense', 'defenseman', 'defenceman', 'd'],
   leftDefence: ['left defence', 'left defense', 'ld'],
   rightDefence: ['right defence', 'right defense', 'rd'],
   goalie: ['goalie', 'g', 'goalkeeper', 'goaltender'],
@@ -85,7 +93,7 @@ const positionChoices: Record<Position, string[]> = {
 
 /** Columns a parent can type into. Result, points, saves and save percentage are calculated. */
 export const EDITABLE = new Set([
-  'date', 'opponent', 'homeAway', 'competition', 'team', 'position', 'score',
+  'date', 'opponent', 'homeAway', 'competition', 'team', 'age', 'position', 'score',
   'goals', 'assists', 'shots', 'plusMinus', 'pim', 'shotsAgainst', 'goalsAgainst', 'minutes', 'notes',
 ])
 
@@ -118,6 +126,11 @@ export function parseCell(colId: string, raw: string, player: Player, today = ne
       if (!s) return { ok: true, patch: { position: undefined } }
       const v = s in positionChoices ? (s as Position) : pickChoice(s, positionChoices)
       return v ? { ok: true, patch: { position: v } } : { ok: false, error: 'position' }
+    }
+    case 'age': {
+      if (!s) return { ok: true, patch: { ageGroup: undefined } }
+      const v = parseAgeGroup(s)
+      return v ? { ok: true, patch: { ageGroup: v } } : { ok: false, error: 'age' }
     }
     case 'team': {
       if (!s) return { ok: true, patch: { teamId: undefined } }
@@ -154,6 +167,7 @@ export function editText(colId: string, m: Partial<Match>): string {
     case 'competition': return m.competition ?? ''
     case 'position': return m.position ?? ''
     case 'team': return m.teamId ?? ''
+    case 'age': return m.ageGroup ?? ''
     case 'score':
       if (m.scoreFor === undefined || m.scoreAgainst === undefined) return ''
       return `${m.scoreFor}-${m.scoreAgainst}${m.decidedIn === 'overtime' ? ' OT' : m.decidedIn === 'shootout' ? ' SO' : ''}`

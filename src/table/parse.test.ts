@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { samplePlayers } from '../data/sample'
-import { editText, parseCell, parseDate, parseScore, parseTSV, pickChoice } from './parse'
+import { editText, parseAgeGroup, parseCell, parseDate, parseScore, parseTSV, pickChoice } from './parse'
+import { ageGroupFor } from '../data/types'
 
 const today = new Date('2026-12-17T10:00:00')
 const leo = samplePlayers[0]
@@ -70,7 +71,7 @@ describe('parseCell', () => {
     expect(parseCell('position', 'rightWing', leo)).toEqual({ ok: true, patch: { position: 'rightWing' } })
     expect(parseCell('position', 'left', leo)).toEqual({ ok: false, error: 'position' })
     expect(parseCell('position', 'F', leo)).toEqual({ ok: true, patch: { position: 'forward' } })
-    expect(parseCell('position', 'defense', leo)).toEqual({ ok: true, patch: { position: 'defence' } })
+    expect(parseCell('position', 'LD', leo)).toEqual({ ok: true, patch: { position: 'leftDefence' } })
   })
 })
 
@@ -79,5 +80,22 @@ describe('parseTSV', () => {
     expect(parseTSV('a\tb\r\nc\td\n')).toEqual([['a', 'b'], ['c', 'd']])
     expect(parseTSV('"line 1\nline 2"\tx')).toEqual([['line 1\nline 2', 'x']])
     expect(parseTSV('a\t\n\n')).toEqual([['a', '']])
+  })
+})
+
+describe('age groups', () => {
+  it('reads common ways of writing an age group', () => {
+    expect(parseAgeGroup('U12')).toBe('U12')
+    expect(parseAgeGroup('u 9')).toBe('U9')
+    expect(parseAgeGroup('16')).toBe('U16')
+    expect(parseAgeGroup('Adult')).toBe('senior')
+    expect(parseAgeGroup('U5')).toBeUndefined()
+    expect(parseAgeGroup('U21')).toBeUndefined()
+  })
+  it('works out the age group from birth year and date', () => {
+    expect(ageGroupFor(2015, '2026-12-17')).toBe('U12')
+    expect(ageGroupFor(2015, '2026-05-01')).toBe('U11')
+    expect(ageGroupFor(2024, '2026-12-17')).toBe('U6')
+    expect(ageGroupFor(1990, '2026-12-17')).toBe('senior')
   })
 })
