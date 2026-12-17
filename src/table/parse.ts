@@ -73,7 +73,12 @@ const competitionChoices: Record<Competition, string[]> = {
   league: ['league'], cup: ['cup'], tournament: ['tournament'], friendly: ['friendly', 'exhibition'],
 }
 const positionChoices: Record<Position, string[]> = {
-  forward: ['forward', 'f', 'fw', 'centre', 'center', 'wing'], defence: ['defence', 'defense', 'd'], goalie: ['goalie', 'g', 'goalkeeper'],
+  center: ['center', 'centre', 'c'],
+  leftWing: ['left wing', 'lw', 'left forward', 'lf'],
+  rightWing: ['right wing', 'rw', 'right forward', 'rf'],
+  leftDefence: ['left defence', 'left defense', 'ld'],
+  rightDefence: ['right defence', 'right defense', 'rd'],
+  goalie: ['goalie', 'g', 'goalkeeper', 'goaltender'],
 }
 
 /** Columns a parent can type into. Result, points, saves and save percentage are calculated. */
@@ -109,7 +114,7 @@ export function parseCell(colId: string, raw: string, player: Player, today = ne
     }
     case 'position': {
       if (!s) return { ok: true, patch: { position: undefined } }
-      const v = pickChoice(s, positionChoices)
+      const v = s in positionChoices ? (s as Position) : pickChoice(s, positionChoices)
       return v ? { ok: true, patch: { position: v } } : { ok: false, error: 'position' }
     }
     case 'team': {
@@ -139,14 +144,14 @@ export function parseCell(colId: string, raw: string, player: Player, today = ne
 }
 
 /** What a cell shows when you start editing it, e.g. "4-3 OT" for an overtime win. */
-export function editText(colId: string, m: Partial<Match>, player: Player): string {
+export function editText(colId: string, m: Partial<Match>): string {
   switch (colId) {
     case 'date': return m.date ?? ''
     case 'opponent': return m.opponent ?? ''
     case 'homeAway': return m.homeAway ?? ''
     case 'competition': return m.competition ?? ''
     case 'position': return m.position ?? ''
-    case 'team': return player.teams.find((tm) => tm.id === m.teamId)?.name ?? ''
+    case 'team': return m.teamId ?? ''
     case 'score':
       if (m.scoreFor === undefined || m.scoreAgainst === undefined) return ''
       return `${m.scoreFor}-${m.scoreAgainst}${m.decidedIn === 'overtime' ? ' OT' : m.decidedIn === 'shootout' ? ' SO' : ''}`

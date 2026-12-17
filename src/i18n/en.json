@@ -23,8 +23,11 @@
     "label": "{{name}}, #{{number}} {{position}}"
   },
   "position": {
-    "forward": "forward",
-    "defence": "defence",
+    "center": "center",
+    "leftWing": "left wing",
+    "rightWing": "right wing",
+    "leftDefence": "left defence",
+    "rightDefence": "right defence",
     "goalie": "goalie"
   },
   "homeAway": {
@@ -142,8 +145,11 @@
     "national": "National"
   },
   "positionLabel": {
-    "forward": "Forward",
-    "defence": "Defence",
+    "center": "Center",
+    "leftWing": "Left wing",
+    "rightWing": "Right wing",
+    "leftDefence": "Left defence",
+    "rightDefence": "Right defence",
     "goalie": "Goalie"
   },
   "table": {
@@ -202,13 +208,14 @@
       "score": "Use our goals first, like 5-3, 4-3 OT or 3-4 SO.",
       "number": "Use a whole number.",
       "negative": "This can't be below zero.",
-      "homeAway": "Use Home or Away.",
+      "homeAway": "Pick Home or Away.",
       "competition": "Use League, Cup, Tournament or Friendly.",
-      "position": "Use Forward, Defence or Goalie.",
+      "position": "Pick a position from the list.",
       "team": "Pick one of this player's teams.",
       "readOnly": "Calculated automatically."
     },
-    "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Space selects a row, Ctrl+Z undoes."
+    "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Space selects a row, Ctrl+Z undoes.",
+    "notSet": "Not set"
   },
   "paste": {
     "button": "Paste rows",

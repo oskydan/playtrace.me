@@ -189,6 +189,14 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
   text-align: inherit; font-variant-numeric: tabular-nums;
 }
 .cell-editor input[aria-invalid='true'] { outline-color: var(--c-danger); }
+.cell-editor select {
+  font: inherit; color: var(--c-ink); background: var(--c-surface); width: 100%; min-width: 100%;
+  height: 36px; padding: 0 6px; border: 0; outline: 2px solid var(--c-select); outline-offset: -2px; border-radius: 0; cursor: pointer;
+}
+/* Date and list editors can be wider than their column; they sit on top of the next cell while open. */
+.cell-editor input[type='date'] { position: relative; z-index: 4; width: 150px; min-width: 150px; text-align: left; }
+.cell-editor select { position: relative; z-index: 4; min-width: 120px; width: max(100%, 120px); }
+.density-compact .cell-editor select { height: 32px; }
 .cell-error {
   position: absolute; top: 100%; left: 0; z-index: 5; margin-top: 2px; white-space: normal; width: max-content; max-width: 260px;
   background: var(--c-danger); color: var(--c-surface); font-size: var(--text-xs); font-weight: 600; padding: 4px 8px; border-radius: 4px; text-align: left;
@@ -437,3 +445,7 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
   .topnav { order: 3; width: 100%; gap: var(--space-5); min-height: 44px; }
   .page { padding: var(--space-4); }
 }
+
+/* An open editor sits above the neighbouring cells, including the frozen ones. */
+.data-table tbody .editing { z-index: 5; }
+.data-table tbody .editing:not(.frozen) { position: relative; }

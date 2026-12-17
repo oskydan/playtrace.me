@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Player } from '../data/types'
+import { POSITIONS, type Player } from '../data/types'
 import { Icon } from '../components/Icon'
 import { columnById } from './columns'
 import { optionLabel } from './labels'
@@ -14,7 +14,7 @@ export function bulkChoices(field: BulkField, player: Player): string[] {
     case 'competition': return ['league', 'cup', 'tournament', 'friendly']
     case 'homeAway': return ['home', 'away']
     case 'team': return player.teams.map((tm) => tm.id)
-    case 'position': return ['forward', 'defence', 'goalie']
+    case 'position': return POSITIONS
   }
 }
 

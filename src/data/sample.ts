@@ -2,11 +2,11 @@
  * Invented example data. These are not real children, teams or matches.
  * A small seeded random generator keeps the data the same every time.
  */
-import type { Competition, DecidedIn, HomeAway, Match, Player } from './types'
+import type { Competition, DecidedIn, HomeAway, Match, Player, Position } from './types'
 
 export const samplePlayers: Player[] = [
   {
-    id: 'p-leo', name: 'Leo Bērziņš', jerseyNumber: 14, position: 'forward', birthYear: 2015,
+    id: 'p-leo', name: 'Leo Bērziņš', jerseyNumber: 14, position: 'center', birthYear: 2015,
     teams: [
       { id: 't-leo-main', name: 'HK Daugava U12', kind: 'main' },
       { id: 't-leo-select', name: 'Rīga Select U12', kind: 'select' },
@@ -68,7 +68,8 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
       competition,
       teamId: team.id,
       jerseyNumber: player.jerseyNumber,
-      position: player.position,
+      // Skaters sometimes play another spot, e.g. a center moved to the wing.
+      position: player.position !== 'goalie' && r() < 0.2 ? pick<Position>(['leftWing', 'rightWing']) : player.position,
       notes: pick(notes) || undefined,
       scoreFor,
       scoreAgainst,
@@ -94,7 +95,7 @@ export const sampleUpcoming: Match[] = [
   {
     id: 'u-1', playerId: 'p-leo', date: '2026-12-20', time: '10:30', opponent: 'Ogre Wolves',
     homeAway: 'away', rink: 'Ogre Ice Hall', competition: 'league', teamId: 't-leo-main',
-    jerseyNumber: 14, position: 'forward',
+    jerseyNumber: 14, position: 'center',
   },
 ]
 

@@ -59,8 +59,16 @@ describe('parseCell', () => {
     expect(parseCell('points', '3', leo)).toEqual({ ok: false, error: 'readOnly' })
   })
   it('shows the score for editing the way it can be typed back', () => {
-    expect(editText('score', { scoreFor: 4, scoreAgainst: 3, decidedIn: 'overtime' }, leo)).toBe('4-3 OT')
-    expect(editText('team', { teamId: 't-leo-select' }, leo)).toBe('Rīga Select U12')
+    expect(editText('score', { scoreFor: 4, scoreAgainst: 3, decidedIn: 'overtime' })).toBe('4-3 OT')
+    expect(editText('team', { teamId: 't-leo-select' })).toBe('t-leo-select')
+  })
+  it('reads hockey positions by name, short code or key', () => {
+    expect(parseCell('position', 'LW', leo)).toEqual({ ok: true, patch: { position: 'leftWing' } })
+    expect(parseCell('position', 'left forward', leo)).toEqual({ ok: true, patch: { position: 'leftWing' } })
+    expect(parseCell('position', 'Right defence', leo)).toEqual({ ok: true, patch: { position: 'rightDefence' } })
+    expect(parseCell('position', 'center', leo)).toEqual({ ok: true, patch: { position: 'center' } })
+    expect(parseCell('position', 'rightWing', leo)).toEqual({ ok: true, patch: { position: 'rightWing' } })
+    expect(parseCell('position', 'left', leo)).toEqual({ ok: false, error: 'position' })
   })
 })
 
