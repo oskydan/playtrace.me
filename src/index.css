@@ -467,6 +467,11 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 .option-list button:hover, .option-list button:focus-visible { background: var(--c-select-bg); }
 .option-list button:focus-visible { outline: 2px solid var(--c-select); outline-offset: -2px; }
 .option-list button[aria-selected='true'] { font-weight: 700; }
+/* Lists fit their longest option; a very long one is cut with … rather than wrapping. The tick has a fixed slot so rows line up. */
+.option-list button { white-space: nowrap; min-height: 34px; }
+.option-list .ol-label { overflow: hidden; text-overflow: ellipsis; }
+.option-list button::after { content: ''; width: 16px; flex: none; }
+.option-list button[aria-selected='true']::after { display: none; }
 .option-list button svg { color: var(--c-select); flex: none; }
 .pd-table thead .select-btn { font-weight: 600; }
 

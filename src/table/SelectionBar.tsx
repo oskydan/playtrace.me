@@ -49,7 +49,6 @@ export function SelectionBar({ count, player, onSet, onExport, onDelete, onClear
           value={field}
           options={BULK_FIELDS.map((f) => ({ value: f, label: t(`columnTitles.${f}`) }))}
           onChange={(f) => setField(f as BulkField)}
-          width={180}
         />
         <span className="sb-word">{t('select.to')}</span>
         <Select
@@ -57,7 +56,6 @@ export function SelectionBar({ count, player, onSet, onExport, onDelete, onClear
           value={current}
           options={choices.map((v) => (field === 'position' ? positionOption(v, t) : { value: v, label: label(field, v) }))}
           onChange={setValue}
-          width={200}
         />
         <button className="btn" onClick={() => onSet(field, current)}>{t('select.apply')}</button>
       </span>

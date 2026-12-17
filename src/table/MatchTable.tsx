@@ -516,7 +516,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                 anchor={editing.anchor}
                 onClose={cancelEdit}
                 label={longLabel(c)}
-                width={Math.max(c.id === 'position' ? 220 : 200, c.width)}
+                width="fit"
                 initialFocus="[aria-selected='true']"
                 className="select-pop"
               >
@@ -653,7 +653,6 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
             value={layout.groupBy}
             options={GROUP_OPTIONS.map((g) => ({ value: g, label: t(`layout.group.${g}`) }))}
             onChange={(g) => { setLayout({ ...layout, groupBy: g as GroupBy }); setCollapsed(new Set()) }}
-            width={220}
           />
           <button
             className="btn"

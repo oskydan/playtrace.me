@@ -143,7 +143,6 @@ export function PasteDialog({ player, existing, initialText, onAdd, onClose }: P
                         value={m}
                         options={[{ value: '', label: t('paste.skip') }, ...allowed.map((id) => ({ value: id, label: t(`columnTitles.${id}`) }))]}
                         onChange={(v) => setMappingOverride({ ...mappingOverride, [i]: v })}
-                        width={200}
                       />
                     </th>
                   ))}
