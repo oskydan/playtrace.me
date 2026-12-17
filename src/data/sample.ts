@@ -99,6 +99,6 @@ export const sampleUpcoming: Match[] = [
 ]
 
 export const sampleMatches: Match[] = [
-  ...generateMatches(samplePlayers[0], 38, 7),
-  ...generateMatches(samplePlayers[1], 20, 11),
+  ...generateMatches(samplePlayers[0], 120, 7),
+  ...generateMatches(samplePlayers[1], 110, 11),
 ]
