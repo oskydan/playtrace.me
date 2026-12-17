@@ -6,6 +6,8 @@ import { formatShortDate } from '../lib/format'
 import { usePersistentState } from '../lib/persist'
 import { Icon } from '../components/Icon'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { Popover } from '../components/Popover'
+import { OptionList, Select } from '../components/Select'
 import { TeamLabel } from '../components/TeamLabel'
 import { columnById, columnsFor, type Column } from './columns'
 import { ColumnsMenu } from './ColumnsMenu'
@@ -39,7 +41,7 @@ interface Props {
 
 const NEW = 'new'
 type Active = { row: string; col: string }
-type Editing = { mode: 'replace' | 'edit'; text: string; error?: string }
+type Editing = { mode: 'replace' | 'edit'; text: string; error?: string; /** The cell a dropdown list opens under. */ anchor?: HTMLElement }
 type Notice = { text: string; undo?: boolean }
 
 const REQUIRED = ['date', 'opponent']
@@ -275,7 +277,8 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
       const found = choices.find((v) => optionLabel(col, v, player, t).toLowerCase().startsWith(initial.toLowerCase()))
       text = found ?? current
     }
-    setEditing({ mode, text })
+    const anchor = choices ? scrollRef.current?.querySelector<HTMLElement>(`[data-cell="${cur.row}|${cur.col}"]`) ?? undefined : undefined
+    setEditing({ mode, text, anchor })
   }
 
   const commitEdit = (): boolean => {
@@ -453,7 +456,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     return {
       className: [
         c.align === 'right' ? 'num' : '', c.frozen ? 'frozen' : '', c.id === lastFrozen ? 'frozen-edge' : '', `col-${c.id}`,
-        isActive ? 'active' : '', isActive && editing ? 'editing' : '', missing ? 'missing' : '',
+        isActive ? 'active' : '', isActive && editing && !listChoices(c.id) ? 'editing' : '', missing ? 'missing' : '',
         rowKey !== undefined && !EDITABLE.has(c.id) ? 'calc' : '', extra,
       ].filter(Boolean).join(' '),
       style: c.frozen ? { left: frozenLeft[c.id], width: c.width, minWidth: c.width, maxWidth: c.width } : { minWidth: c.width },
@@ -495,19 +498,27 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
         },
       }
       if (choices) {
+        // The cell keeps showing its value; the list opens under it, styled like every other dropdown.
         return (
-          <div className="cell-editor">
-            <select
-              {...common}
-              ref={openPicker}
-              value={editing.text}
-              onChange={(e) => pickListValue(e.target.value)}
-              onBlur={() => cancelEdit()}
-            >
-              <option value="">{t('edit.notSet')}</option>
-              {choices.map((v) => <option key={v} value={v}>{optionLabel(c, v, player, t)}</option>)}
-            </select>
-          </div>
+          <>
+            {renderCell(c, m, player, t)}
+            {editing.anchor && (
+              <Popover
+                anchor={editing.anchor}
+                onClose={cancelEdit}
+                label={longLabel(c)}
+                width={Math.max(200, c.width)}
+                initialFocus="[aria-selected='true']"
+                className="select-pop"
+              >
+                <OptionList
+                  value={editing.text}
+                  options={[{ value: '', label: t('edit.notSet') }, ...choices.map((v) => ({ value: v, label: optionLabel(c, v, player, t) }))]}
+                  onPick={pickListValue}
+                />
+              </Popover>
+            )}
+          </>
         )
       }
       if (c.id === 'date') {
@@ -623,13 +634,13 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
             <Icon name="redo" size={16} />{t('edit.redo')}
           </button>
           <span className="ta-sep" aria-hidden="true" />
-          <label className="select-wrap">
-            <span className="visually-hidden">{t('layout.groupBy')}</span>
-            <select value={layout.groupBy} onChange={(e) => { setLayout({ ...layout, groupBy: e.target.value as GroupBy }); setCollapsed(new Set()) }}>
-              {GROUP_OPTIONS.map((g) => <option key={g} value={g}>{t(`layout.group.${g}`)}</option>)}
-            </select>
-            <Icon name="chevron" size={16} />
-          </label>
+          <Select
+            label={t('layout.groupBy')}
+            value={layout.groupBy}
+            options={GROUP_OPTIONS.map((g) => ({ value: g, label: t(`layout.group.${g}`) }))}
+            onChange={(g) => { setLayout({ ...layout, groupBy: g as GroupBy }); setCollapsed(new Set()) }}
+            width={220}
+          />
           <button
             className="btn"
             aria-expanded={menu?.kind === 'columns'}

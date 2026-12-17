@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Select } from '../components/Select'
 import { useTranslation } from 'react-i18next'
 import type { Match, Player } from '../data/types'
 import { newId } from '../data/store'
@@ -133,11 +134,14 @@ export function PasteDialog({ player, existing, initialText, onAdd, onClose }: P
                   <th scope="col">{t('paste.status')}</th>
                   {mapping.map((m, i) => (
                     <th scope="col" key={i}>
-                      <label className="visually-hidden" htmlFor={`map-${i}`}>{t('paste.columnFor', { n: i + 1 })}</label>
-                      <select id={`map-${i}`} className="pd-map" value={m} onChange={(e) => setMappingOverride({ ...mappingOverride, [i]: e.target.value })}>
-                        <option value="">{t('paste.skip')}</option>
-                        {allowed.map((id) => <option key={id} value={id}>{t(`columnTitles.${id}`)}</option>)}
-                      </select>
+                      <Select
+                        className="small"
+                        label={t('paste.columnFor', { n: i + 1 })}
+                        value={m}
+                        options={[{ value: '', label: t('paste.skip') }, ...allowed.map((id) => ({ value: id, label: t(`columnTitles.${id}`) }))]}
+                        onChange={(v) => setMappingOverride({ ...mappingOverride, [i]: v })}
+                        width={200}
+                      />
                     </th>
                   ))}
                 </tr>

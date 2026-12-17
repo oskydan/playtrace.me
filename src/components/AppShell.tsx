@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from './Icon'
+import { Select } from './Select'
 import { useCurrentPlayer, usePlayers } from '../data/store'
 import { useTheme, type ThemeChoice } from '../lib/theme'
 
@@ -50,17 +51,13 @@ export function PlayerSwitch() {
   const players = usePlayers()
   const { player, setPlayerId } = useCurrentPlayer()
   return (
-    <label className="player-switch">
-      <span className="visually-hidden">{t('player.switch')}</span>
-      <select value={player.id} onChange={(e) => setPlayerId(e.target.value)}>
-        {players.map((p) => (
-          <option key={p.id} value={p.id}>
-            {t('player.label', { name: p.name, number: p.jerseyNumber, position: t(`position.${p.position}`) })}
-          </option>
-        ))}
-      </select>
-      <Icon name="chevron" size={16} />
-    </label>
+    <Select
+      label={t('player.switch')}
+      value={player.id}
+      options={players.map((p) => ({ value: p.id, label: t('player.label', { name: p.name, number: p.jerseyNumber, position: t(`position.${p.position}`) }) }))}
+      onChange={setPlayerId}
+      width={260}
+    />
   )
 }
 

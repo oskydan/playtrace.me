@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { POSITIONS, type Player } from '../data/types'
 import { Icon } from '../components/Icon'
+import { Select } from '../components/Select'
 import { columnById } from './columns'
 import { optionLabel } from './labels'
 
@@ -40,20 +41,22 @@ export function SelectionBar({ count, player, onSet, onExport, onDelete, onClear
     <div className="selection-bar" role="region" aria-label={t('select.region')}>
       <strong>{t('select.count', { count })}</strong>
       <span className="sb-group">
-        <label className="select-wrap small">
-          <span className="sb-word">{t('select.set')}</span>
-          <select aria-label={t('select.field')} value={field} onChange={(e) => setField(e.target.value as BulkField)}>
-            {BULK_FIELDS.map((f) => <option key={f} value={f}>{t(`columnTitles.${f}`)}</option>)}
-          </select>
-          <Icon name="chevron" size={14} />
-        </label>
-        <label className="select-wrap small">
-          <span className="sb-word">{t('select.to')}</span>
-          <select aria-label={t('select.value')} value={current} onChange={(e) => setValue(e.target.value)}>
-            {choices.map((v) => <option key={v} value={v}>{label(field, v)}</option>)}
-          </select>
-          <Icon name="chevron" size={14} />
-        </label>
+        <span className="sb-word">{t('select.set')}</span>
+        <Select
+          label={t('select.field')}
+          value={field}
+          options={BULK_FIELDS.map((f) => ({ value: f, label: t(`columnTitles.${f}`) }))}
+          onChange={(f) => setField(f as BulkField)}
+          width={180}
+        />
+        <span className="sb-word">{t('select.to')}</span>
+        <Select
+          label={t('select.value')}
+          value={current}
+          options={choices.map((v) => ({ value: v, label: label(field, v) }))}
+          onChange={setValue}
+          width={200}
+        />
         <button className="btn" onClick={() => onSet(field, current)}>{t('select.apply')}</button>
       </span>
       <button className="btn" onClick={onExport}><Icon name="download" size={16} />{t('select.export')}</button>

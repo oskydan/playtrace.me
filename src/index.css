@@ -450,3 +450,22 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 .data-table tbody .editing { z-index: 5; }
 .data-table tbody .editing:not(.frozen) { position: relative; }
 .data-table .col-date { padding-left: 4px; }
+
+/* Dropdowns: one style across the app, matching the season picker */
+.select-btn { justify-content: space-between; gap: var(--space-2); max-width: 100%; }
+.select-btn svg { color: var(--c-muted); flex: none; }
+.select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-prefix { color: var(--c-muted); }
+.select-btn.small { min-height: 30px; padding: 0 var(--space-2); font-size: var(--text-xs); width: 100%; }
+.filter-popover.select-pop { padding: 6px; gap: 0; }
+.option-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+.option-list button {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: 7px var(--space-2); border-radius: 4px; font-size: var(--text-sm); color: var(--c-ink);
+}
+.option-list button:hover, .option-list button:focus-visible { background: var(--c-select-bg); }
+.option-list button:focus-visible { outline: 2px solid var(--c-select); outline-offset: -2px; }
+.option-list button[aria-selected='true'] { font-weight: 700; }
+.option-list button svg { color: var(--c-select); flex: none; }
+.pd-table thead .select-btn { font-weight: 600; }
