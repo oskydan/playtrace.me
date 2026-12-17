@@ -25,6 +25,16 @@ describe('undo and redo', () => {
     s = reducer(s, { type: 'undo' })
     expect(s.matches.map((m) => m.id)).toEqual(['a'])
   })
+  it('undoes a change to several matches in one step', () => {
+    const two: MatchState = { matches: [a, b], undo: [], redo: [] }
+    let s = reducer(two, {
+      type: 'apply',
+      change: { type: 'updateMany', before: [a, b], after: [{ ...a, competition: 'cup' }, { ...b, competition: 'cup' }] },
+    })
+    expect(s.matches.map((m) => m.competition)).toEqual(['cup', 'cup'])
+    s = reducer(s, { type: 'undo' })
+    expect(s.matches.map((m) => m.competition)).toEqual([undefined, undefined])
+  })
   it('clears redo after a new change', () => {
     let s = reducer(start, { type: 'apply', change: { type: 'update', before: a, after: { ...a, goals: 2 } } })
     s = reducer(s, { type: 'undo' })

@@ -13,3 +13,9 @@ export function formatShortDate(iso: string): string {
 export function formatNumber(v: number, digits = 0): string {
   return new Intl.NumberFormat(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
 }
+
+/** "Saturday 12 December 2026" in the current language. */
+export function formatLongDate(iso: string): string {
+  const d = new Date(iso + 'T12:00:00Z')
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
+}

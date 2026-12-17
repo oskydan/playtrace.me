@@ -6,6 +6,8 @@ import type { Match } from './types'
 
 export type Change =
   | { type: 'update'; before: Match; after: Match }
+  /** Several matches changed at once, e.g. "set competition to Cup" for 5 rows. One undo step. */
+  | { type: 'updateMany'; before: Match[]; after: Match[] }
   | { type: 'add'; matches: Match[] }
   | { type: 'delete'; matches: Match[] }
 
@@ -25,6 +27,10 @@ function run(matches: Match[], c: Change, reverse: boolean): Match[] {
   if (c.type === 'update') {
     const to = reverse ? c.before : c.after
     return matches.map((m) => (m.id === to.id ? to : m))
+  }
+  if (c.type === 'updateMany') {
+    const to = new Map((reverse ? c.before : c.after).map((m) => [m.id, m]))
+    return matches.map((m) => to.get(m.id) ?? m)
   }
   const adding = (c.type === 'add') !== reverse
   if (adding) return [...c.matches, ...matches]

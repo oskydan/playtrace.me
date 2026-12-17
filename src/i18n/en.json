@@ -54,7 +54,8 @@
     "empty": "No matches yet. Add your first match and its stats will appear here.",
     "previewNote": "Invented example data. Click a column name to sort, or the funnel to filter.",
     "goalieLine": "{{saves}} saves, {{pct}}",
-    "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P"
+    "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P",
+    "titleSeasons": "Matches, {{count}} seasons"
   },
   "columns": {
     "date": "Date",
@@ -180,7 +181,10 @@
       "until": "until {{to}}",
       "contains": "contains “{{text}}”",
       "nSelected": "{{count}} selected"
-    }
+    },
+    "seasonOne": "Season {{season}}",
+    "seasonsMany": "{{count}} seasons",
+    "seasons": "Seasons"
   },
   "edit": {
     "newRowHint": "New match: type a date, or paste rows from Excel",
@@ -204,7 +208,7 @@
       "team": "Pick one of this player's teams.",
       "readOnly": "Calculated automatically."
     },
-    "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Ctrl+Z undoes."
+    "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Space selects a row, Ctrl+Z undoes."
   },
   "paste": {
     "button": "Paste rows",
@@ -229,5 +233,102 @@
     "added_one": "Added {{count}} match.",
     "added_other": "Added {{count}} matches.",
     "missing": "Missing {{fields}}"
+  },
+  "layout": {
+    "groupBy": "Group rows by",
+    "group": {
+      "none": "No grouping",
+      "season": "Group: season",
+      "team": "Group: team",
+      "opponent": "Group: opponent",
+      "competition": "Group: competition"
+    },
+    "noValue": "Not set",
+    "collapse": "Hide matches in {{group}}",
+    "expand": "Show matches in {{group}}",
+    "columns": "Columns",
+    "columnsTitle": "Show and order columns",
+    "alwaysShown": "always shown",
+    "moveUp": "Move {{column}} left",
+    "moveDown": "Move {{column}} right",
+    "resetColumns": "Reset columns",
+    "views": "Views",
+    "saveViewLabel": "Save what you see now as a view",
+    "saveViewPlaceholder": "For example: Cup games",
+    "saveView": "Save",
+    "viewSaved": "View saved: {{name}}",
+    "defaultView": "Default view",
+    "defaultViewHint": "latest season",
+    "deleteView": "Delete view {{name}}",
+    "noViews": "A view remembers filters, sorting, grouping and columns.",
+    "rowHeight": "Row height",
+    "density": {
+      "comfortable": "Comfortable rows",
+      "compact": "Compact rows"
+    }
+  },
+  "select": {
+    "region": "Selected matches",
+    "count_one": "{{count}} match selected",
+    "count_other": "{{count}} matches selected",
+    "set": "Set",
+    "to": "to",
+    "field": "Field to change",
+    "value": "New value",
+    "apply": "Apply",
+    "export": "Export CSV",
+    "delete": "Delete",
+    "clear": "Clear selection",
+    "all": "Select all shown matches",
+    "row": "Select {{date}}, {{opponent}}",
+    "changed_one": "Changed {{count}} match.",
+    "changed_other": "Changed {{count}} matches.",
+    "exported_one": "Exported {{count}} match to a CSV file.",
+    "exported_other": "Exported {{count}} matches to a CSV file.",
+    "deleted_one": "Deleted {{count}} match.",
+    "deleted_other": "Deleted {{count}} matches.",
+    "confirmTitle_one": "Delete this match?",
+    "confirmTitle_other": "Delete {{count}} matches?",
+    "confirmOne": "{{date}} against {{opponent}} and its stats will be removed.",
+    "confirmMany": "These {{count}} matches and their stats will be removed.",
+    "confirmUndo": "You can undo this right after.",
+    "confirmDelete_one": "Delete match",
+    "confirmDelete_other": "Delete {{count}} matches"
+  },
+  "panel": {
+    "button": "Details",
+    "title": "Match against {{opponent}}",
+    "open": "Show details for {{opponent}}",
+    "openTitle": "Show details",
+    "prev": "Previous match",
+    "next": "Next match",
+    "close": "Close details",
+    "jersey": "Jersey",
+    "notSet": "Not set",
+    "notesPlaceholder": "How did it go? Anything to remember for next time?",
+    "editHint": "Change other values in the table: click a cell and type.",
+    "delete": "Delete match"
+  },
+  "columnHelp": {
+    "date": "The day the match was played.",
+    "opponent": "The team you played against.",
+    "homeAway": "Home: played at your rink. Away: at the other team's rink.",
+    "competition": "League, Cup, Tournament or Friendly.",
+    "team": "Which of the player's teams played: main, select or national.",
+    "position": "Where the player played in this match.",
+    "result": "Win, Draw or Loss. OT means decided in overtime, SO in a shootout.",
+    "score": "Final score, our goals first.",
+    "goals": "Goals the player scored.",
+    "assists": "Passes or shots that led directly to a teammate's goal.",
+    "points": "Goals plus assists.",
+    "shots": "Shots on goal by the player.",
+    "plusMinus": "+1 when on the ice for a goal for the team, −1 for a goal against. Power-play goals don't count.",
+    "pim": "Minutes spent in the penalty box.",
+    "shotsAgainst": "Shots the goalie faced.",
+    "saves": "Shots stopped: shots against minus goals against.",
+    "savePct": "Share of shots stopped. .900 means 9 out of 10.",
+    "goalsAgainst": "Goals let in while in net.",
+    "minutes": "Minutes the goalie played.",
+    "notes": "Anything worth remembering about the match."
   }
 }
