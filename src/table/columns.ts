@@ -35,7 +35,7 @@ const num = (id: string, get: (m: Match) => number | undefined, group: ColumnGro
 
 export const allColumns: Column[] = [
   { id: 'season', type: 'set', group: 'shared', align: 'left', width: 0, hidden: true, filterable: true, value: (m) => seasonOf(m.date) },
-  { id: 'date', type: 'date', group: 'shared', align: 'left', width: 88, frozen: true, filterable: true, descFirst: true, value: (m) => m.date },
+  { id: 'date', type: 'date', group: 'shared', align: 'left', width: 112, frozen: true, filterable: true, descFirst: true, value: (m) => m.date },
   { id: 'opponent', type: 'set', group: 'shared', align: 'left', width: 172, frozen: true, filterable: true, value: (m) => m.opponent },
   { id: 'homeAway', type: 'set', group: 'shared', align: 'left', width: 72, filterable: true, value: (m) => m.homeAway },
   { id: 'competition', type: 'set', group: 'shared', align: 'left', width: 112, filterable: true, value: (m) => m.competition },
