@@ -52,6 +52,7 @@
   --shadow-panel: 0 8px 32px rgb(14 35 56 / 0.18);
 
   color-scheme: light;
+  --rink-ice: #F3F7FB; --rink-red: #D0263E; --rink-blue: #2A5DB0; --rink-crease: #CFE2F6; --rink-boards: #8FA0B2;
 }
 
 /* Dark colours: used when the user picks dark, or the device is dark and the user left it on "system". */
@@ -71,6 +72,7 @@
   --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
   --c-danger: #FF9DAB;
   --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+  --rink-ice: #1A2C40; --rink-red: #E3596E; --rink-blue: #6F9EEA; --rink-crease: #23486F; --rink-boards: #3D5671;
   color-scheme: dark;
 }
 
@@ -91,6 +93,7 @@
     --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
     --c-danger: #FF9DAB;
     --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+    --rink-ice: #1A2C40; --rink-red: #E3596E; --rink-blue: #6F9EEA; --rink-crease: #23486F; --rink-boards: #3D5671;
     color-scheme: dark;
   }
 }

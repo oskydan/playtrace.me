@@ -6,21 +6,28 @@ interface Props {
   onClose: () => void
   label: string
   width?: number
+  /** Which element gets focus when it opens. Defaults to the first field or button. */
+  initialFocus?: string
+  className?: string
   children: ReactNode
 }
 
 /** A small panel under a button. Closes on Escape or a click outside. */
-export function Popover({ anchor, onClose, label, width = 280, children }: Props) {
+export function Popover({ anchor, onClose, label, width = 280, initialFocus, className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ top: 0, left: 0 })
 
   useLayoutEffect(() => {
     const r = anchor.getBoundingClientRect()
-    setPos({ top: r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) })
+    const h = ref.current?.offsetHeight ?? 0
+    // Open upwards when there isn't room below.
+    const top = r.bottom + 4 + h > window.innerHeight - 8 && r.top - 4 - h > 8 ? r.top - 4 - h : r.bottom + 4
+    setPos({ top, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) })
   }, [anchor, width])
 
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('input, button, select')?.focus()
+    const el = ref.current
+    ;((initialFocus && el?.querySelector<HTMLElement>(initialFocus)) || el?.querySelector<HTMLElement>('input, button, select'))?.focus()
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose()
     }
@@ -36,12 +43,13 @@ export function Popover({ anchor, onClose, label, width = 280, children }: Props
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [anchor, onClose])
+  }, [anchor, onClose, initialFocus])
 
   return createPortal(
-    <div ref={ref} role="dialog" aria-label={label} className="filter-popover" style={{ ...pos, width }}>
+    <div ref={ref} role="dialog" aria-label={label} className={`filter-popover ${className ?? ''}`} style={{ ...pos, width }}>
       {children}
     </div>,
-    document.body,
+    // Inside an open dialog the popover must live in the dialog too, or it would sit behind it.
+    anchor.closest('dialog') ?? document.body,
   )
 }
