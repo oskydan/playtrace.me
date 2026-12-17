@@ -1,0 +1,127 @@
+{
+  "app": {
+    "name": "Playtrace"
+  },
+  "nav": {
+    "matches": "Matches",
+    "upcoming": "Upcoming",
+    "opponents": "Opponents",
+    "seasons": "Seasons",
+    "next": "Next match",
+    "add": "Add",
+    "more": "More",
+    "main": "Main menu"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "Same as device",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "player": {
+    "switch": "Switch player",
+    "label": "{{name}}, #{{number}} {{position}}"
+  },
+  "position": {
+    "forward": "forward",
+    "defence": "defence",
+    "goalie": "goalie"
+  },
+  "homeAway": {
+    "home": "Home",
+    "away": "Away"
+  },
+  "competition": {
+    "league": "League",
+    "cup": "Cup",
+    "tournament": "Tournament",
+    "friendly": "Friendly"
+  },
+  "result": {
+    "win": "Win",
+    "otWin": "Win OT",
+    "soWin": "Win SO",
+    "draw": "Draw",
+    "soLoss": "Loss SO",
+    "otLoss": "Loss OT",
+    "loss": "Loss"
+  },
+  "matches": {
+    "title": "Matches, season {{season}}",
+    "titleAll": "Matches",
+    "count": "{{count}} matches",
+    "add": "Add match",
+    "empty": "No matches yet. Add your first match and its stats will appear here.",
+    "previewNote": "This is a preview with invented example data. Sorting, filters and editing come in the next steps.",
+    "goalieLine": "{{saves}} saves, {{pct}}",
+    "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P"
+  },
+  "columns": {
+    "date": "Date",
+    "opponent": "Opponent",
+    "homeAway": "H/A",
+    "competition": "Competition",
+    "team": "Team",
+    "result": "Result",
+    "score": "Score",
+    "goals": "G",
+    "assists": "A",
+    "points": "P",
+    "shots": "Shots",
+    "plusMinus": "+/−",
+    "pim": "PIM",
+    "shotsAgainst": "SA",
+    "saves": "Saves",
+    "savePct": "SV%",
+    "goalsAgainst": "GA",
+    "minutes": "Min",
+    "notes": "Notes"
+  },
+  "columnTitles": {
+    "goals": "Goals",
+    "assists": "Assists",
+    "points": "Points",
+    "plusMinus": "Plus/minus",
+    "pim": "Penalty minutes",
+    "shotsAgainst": "Shots against",
+    "savePct": "Save percentage",
+    "goalsAgainst": "Goals against",
+    "minutes": "Minutes played"
+  },
+  "placeholder": {
+    "comingSoon": "Coming in a later step.",
+    "upcoming": "Upcoming matches will appear here in the same table style.",
+    "opponents": "Every team you have played, with your record against them.",
+    "seasons": "Season totals and averages, one row per season.",
+    "next": "Time, rink, map, past results against this opponent and your checklist.",
+    "more": "Account, family sharing, export and settings."
+  },
+  "add": {
+    "title": "Add match",
+    "previewNote": "The quick entry screen with big + and − buttons comes in step 7."
+  },
+  "states": {
+    "loading": "Loading matches",
+    "error": "Couldn't load matches. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "resultTitle": {
+    "win": "Win",
+    "otWin": "Win in overtime",
+    "soWin": "Win in a shootout",
+    "draw": "Draw",
+    "soLoss": "Loss in a shootout",
+    "otLoss": "Loss in overtime",
+    "loss": "Loss"
+  },
+  "teamKind": {
+    "main": "Main team",
+    "select": "Select team",
+    "national": "National team"
+  },
+  "teamKindShort": {
+    "main": "Main",
+    "select": "Select",
+    "national": "National"
+  }
+}

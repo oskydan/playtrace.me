@@ -1,0 +1,96 @@
+/*
+ * Playtrace design tokens: "Ice sheet".
+ * Every colour, font and size in the app comes from here.
+ * See docs/DESIGN.md for when to use each one.
+ */
+
+:root {
+  /* Type */
+  --font-body: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;   /* 12px: table headers, chips, captions */
+  --text-sm: 0.875rem;  /* 14px: table cells, buttons */
+  --text-md: 1rem;      /* 16px: body text, phone labels */
+  --text-lg: 1.375rem;  /* 22px: phone screen titles */
+  --text-xl: 2.125rem;  /* 34px: desktop page titles */
+  --text-score: 3.5rem; /* 56px: big score digits on phone */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape */
+  --radius: 6px;
+  --radius-pill: 999px;
+
+  /* Sizes */
+  --touch: 52px;       /* phone + and - buttons */
+  --control: 36px;     /* desktop buttons */
+  --row-compact: 6px;  /* table cell vertical padding */
+  --row-comfortable: 9px;
+
+  /* Light colours */
+  --c-bg: #F3F6FA;        /* page: ice */
+  --c-surface: #FFFFFF;   /* tables, cards, inputs */
+  --c-ink: #0E2338;       /* main text: navy */
+  --c-muted: #4A5D72;     /* secondary text */
+  --c-line: #D6DFE9;      /* borders and cell lines */
+  --c-head: #E8EEF5;      /* table header, totals, segmented background */
+  --c-accent: #C8102E;    /* goal-light red: main action per screen */
+  --c-on-accent: #FFFFFF;
+  --c-select: #1E5BB8;    /* blue line: focus, selection, links */
+  --c-select-bg: #E3ECFA;
+  --c-win: #0B6B3A;  --c-win-bg: #DDF3E6;
+  --c-loss: #9E1027; --c-loss-bg: #FBE3E7;
+  --c-draw: #7A5300; --c-draw-bg: #FFF0C2;
+  --c-danger: #9E1027;
+  --shadow-panel: 0 8px 32px rgb(14 35 56 / 0.18);
+
+  color-scheme: light;
+}
+
+/* Dark colours: used when the user picks dark, or the device is dark and the user left it on "system". */
+:root[data-theme='dark'] {
+  --c-bg: #0E1A27;
+  --c-surface: #142334;
+  --c-ink: #E9EFF6;
+  --c-muted: #A6B5C6;
+  --c-line: #24384D;
+  --c-head: #1A2B3E;
+  --c-accent: #D92A45;
+  --c-on-accent: #FFFFFF;
+  --c-select: #7FB0FF;
+  --c-select-bg: #1B3352;
+  --c-win: #7EE0A6;  --c-win-bg: #143526;
+  --c-loss: #FF9DAB; --c-loss-bg: #3E1821;
+  --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
+  --c-danger: #FF9DAB;
+  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-bg: #0E1A27;
+    --c-surface: #142334;
+    --c-ink: #E9EFF6;
+    --c-muted: #A6B5C6;
+    --c-line: #24384D;
+    --c-head: #1A2B3E;
+    --c-accent: #D92A45;
+    --c-on-accent: #FFFFFF;
+    --c-select: #7FB0FF;
+    --c-select-bg: #1B3352;
+    --c-win: #7EE0A6;  --c-win-bg: #143526;
+    --c-loss: #FF9DAB; --c-loss-bg: #3E1821;
+    --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
+    --c-danger: #FF9DAB;
+    --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
+}
