@@ -23,9 +23,11 @@
     "label": "{{name}}, #{{number}} {{position}}"
   },
   "position": {
+    "forward": "forward",
     "center": "center",
     "leftWing": "left wing",
     "rightWing": "right wing",
+    "defence": "defence",
     "leftDefence": "left defence",
     "rightDefence": "right defence",
     "goalie": "goalie"
@@ -145,9 +147,11 @@
     "national": "National"
   },
   "positionLabel": {
+    "forward": "Forward",
     "center": "Center",
     "leftWing": "Left wing",
     "rightWing": "Right wing",
+    "defence": "Defence",
     "leftDefence": "Left defence",
     "rightDefence": "Right defence",
     "goalie": "Goalie"

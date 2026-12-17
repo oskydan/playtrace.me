@@ -44,7 +44,7 @@ type Notice = { text: string; undo?: boolean }
 
 const REQUIRED = ['date', 'opponent']
 /** Width of the checkbox column on the left. */
-const SEL_W = 64
+const SEL_W = 58
 const DEFAULT_SORT: SortKey[] = [{ columnId: 'date', dir: 'desc' }]
 
 /** Opens the browser's date picker or dropdown list as soon as the editor appears. */

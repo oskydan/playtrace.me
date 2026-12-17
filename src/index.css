@@ -403,7 +403,7 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 .match-list li + li { border-top: 1px solid var(--c-line); }
 .match-row {
   all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
-  display: grid; grid-template-columns: 52px 1fr auto; gap: var(--space-3); align-items: center;
+  display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3); align-items: center;
   padding: 10px var(--space-3); min-height: 60px;
 }
 .match-row:focus-visible { outline: 2px solid var(--c-select); outline-offset: -2px; }
@@ -449,3 +449,4 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 /* An open editor sits above the neighbouring cells, including the frozen ones. */
 .data-table tbody .editing { z-index: 5; }
 .data-table tbody .editing:not(.frozen) { position: relative; }
+.data-table .col-date { padding-left: 4px; }

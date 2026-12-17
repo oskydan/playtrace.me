@@ -73,9 +73,11 @@ const competitionChoices: Record<Competition, string[]> = {
   league: ['league'], cup: ['cup'], tournament: ['tournament'], friendly: ['friendly', 'exhibition'],
 }
 const positionChoices: Record<Position, string[]> = {
+  forward: ['forward', 'f', 'fw'],
   center: ['center', 'centre', 'c'],
   leftWing: ['left wing', 'lw', 'left forward', 'lf'],
   rightWing: ['right wing', 'rw', 'right forward', 'rf'],
+  defence: ['defence', 'defense', 'defenseman', 'defenceman', 'd'],
   leftDefence: ['left defence', 'left defense', 'ld'],
   rightDefence: ['right defence', 'right defense', 'rd'],
   goalie: ['goalie', 'g', 'goalkeeper', 'goaltender'],
