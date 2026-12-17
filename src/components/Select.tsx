@@ -86,11 +86,10 @@ interface Props {
   /** Shown before the chosen value, e.g. "Set". */
   prefix?: ReactNode
   className?: string
-  width?: number
 }
 
 /** A dropdown that looks like the rest of the app: a button that opens a short list. */
-export function Select({ value, options, onChange, label, prefix, className, width = 240 }: Props) {
+export function Select({ value, options, onChange, label, prefix, className }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const close = useCallback(() => setAnchor(null), [])
   const current = options.find((o) => o.value === value)
@@ -112,7 +111,7 @@ export function Select({ value, options, onChange, label, prefix, className, wid
         <Icon name="chevron" size={16} />
       </button>
       {anchor && (
-        <Popover anchor={anchor} onClose={close} label={label} width={Math.max(width, anchor.offsetWidth)} initialFocus="[aria-selected='true']" className="select-pop">
+        <Popover anchor={anchor} onClose={close} label={label} width="fit" initialFocus="[aria-selected='true']" className="select-pop">
           <OptionList
             options={options}
             value={value}

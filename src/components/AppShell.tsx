@@ -56,7 +56,6 @@ export function PlayerSwitch() {
       value={player.id}
       options={players.map((p) => ({ value: p.id, label: t('player.label', { name: p.name, number: p.jerseyNumber, position: t(`position.${p.position}`) }) }))}
       onChange={setPlayerId}
-      width={260}
     />
   )
 }
