@@ -3,6 +3,8 @@
 {
   "name": "playtrace-me",
   "compatibility_date": "2026-12-01",
+  // Build the app before every deploy, so it works even if the dashboard has no build command.
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     // Send every unknown address (like /matches) to the app, which shows the right page.
