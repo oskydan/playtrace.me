@@ -29,7 +29,8 @@ export interface Column {
 }
 
 const num = (id: string, get: (m: Match) => number | undefined, group: ColumnGroup, width = 56): Column => ({
-  id, type: 'number', group, align: 'right', width, filterable: true, descFirst: true, total: 'sum', value: (m) => get(m),
+  // Stat columns sort but have no filter: filtering by "2 goals" isn't useful.
+  id, type: 'number', group, align: 'right', width, descFirst: true, total: 'sum', value: (m) => get(m),
 })
 
 export const allColumns: Column[] = [

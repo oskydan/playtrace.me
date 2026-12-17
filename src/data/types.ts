@@ -1,4 +1,5 @@
-export type Position = 'forward' | 'defence' | 'goalie'
+export type Position = 'center' | 'leftWing' | 'rightWing' | 'leftDefence' | 'rightDefence' | 'goalie'
+export const POSITIONS: Position[] = ['center', 'leftWing', 'rightWing', 'leftDefence', 'rightDefence', 'goalie']
 export type HomeAway = 'home' | 'away'
 export type Competition = 'league' | 'cup' | 'tournament' | 'friendly'
 /** How the match ended. A draw is a tie that was not decided in overtime or a shootout. */

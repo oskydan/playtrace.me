@@ -11,7 +11,7 @@ import { columnById, columnsFor, type Column } from './columns'
 import { ColumnsMenu } from './ColumnsMenu'
 import { DEFAULT_LAYOUT, GROUP_OPTIONS, downloadText, groupRows, toCSV, visibleColumns, type GroupBy, type Layout, type SavedView } from './layout'
 import { MatchPanel } from './MatchPanel'
-import { SelectionBar, type BulkField } from './SelectionBar'
+import { SelectionBar, bulkChoices, BULK_FIELDS, type BulkField } from './SelectionBar'
 import { ViewsMenu } from './ViewsMenu'
 import { averageCell, renderCell, totalCell } from './cells'
 import { FilterPopover, type FilterOption } from './FilterPopover'
@@ -46,6 +46,18 @@ const REQUIRED = ['date', 'opponent']
 /** Width of the checkbox column on the left. */
 const SEL_W = 64
 const DEFAULT_SORT: SortKey[] = [{ columnId: 'date', dir: 'desc' }]
+
+/** Opens the browser's date picker or dropdown list as soon as the editor appears. */
+const openPicker = (el: HTMLInputElement | HTMLSelectElement | null) => {
+  if (!el) return
+  requestAnimationFrame(() => {
+    try {
+      el.showPicker?.()
+    } catch {
+      // Some browsers only allow this right after a click or key press. Then the field just has focus.
+    }
+  })
+}
 
 export function MatchTable({ player, allRows, rows, filters, onFiltersChange, sort, onSortChange, pasteOpen, onPasteOpenChange, defaultFilters }: Props) {
   const { t } = useTranslation()
@@ -253,7 +265,17 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
       return
     }
     const m = matchFor(cur.row)
-    setEditing({ mode, text: initial ?? (m ? editText(cur.col, m, player) : '') })
+    const current = m ? editText(cur.col, m) : ''
+    const choices = listChoices(cur.col)
+    let text = initial ?? current
+    // Dates use the date picker and lists use a dropdown, so a typed letter can't go in as text.
+    if (cur.col === 'date') text = current
+    else if (choices && initial !== undefined) {
+      const col = columnById(cur.col)!
+      const found = choices.find((v) => optionLabel(col, v, player, t).toLowerCase().startsWith(initial.toLowerCase()))
+      text = found ?? current
+    }
+    setEditing({ mode, text })
   }
 
   const commitEdit = (): boolean => {
@@ -339,10 +361,15 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     }
   }
 
-  const onEditorKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  /** The fixed choices for list columns (H/A, competition, team, position), or undefined for free text. */
+  const listChoices = (colId: string): string[] | undefined =>
+    (BULK_FIELDS as readonly string[]).includes(colId) ? bulkChoices(colId as BulkField, player) : undefined
+
+  const onEditorKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     e.stopPropagation()
     if (!editing) return
-    const quickMove = editing.mode === 'replace'
+    // Arrow keys move between cells only while typing fresh text; in dates and dropdowns they change the value.
+    const quickMove = editing.mode === 'replace' && e.currentTarget instanceof HTMLInputElement && e.currentTarget.type === 'text'
     const go = (dRow: number, dCol: number) => {
       e.preventDefault()
       if (commitEdit()) move(dRow, dCol)
@@ -444,8 +471,59 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     }
   }
 
+  /** Picks a value from a dropdown: saves it right away. In the new-match row it then moves to the next cell. */
+  const pickListValue = (value: string) => {
+    if (!cur) return
+    if (writeCell(cur.row, cur.col, value)) {
+      setEditing(null)
+      focusGrid()
+      if (cur.row === NEW) move(0, 1)
+    }
+  }
+
   const cellContent = (c: Column, rowKey: string, m: Match) => {
     if (cur?.row === rowKey && cur.col === c.id && editing) {
+      const choices = listChoices(c.id)
+      const common = {
+        autoFocus: true,
+        'aria-label': longLabel(c),
+        'aria-invalid': !!editing.error,
+        'aria-describedby': editing.error ? 'cell-error' : undefined,
+        onKeyDown: onEditorKeyDown,
+        onBlur: () => {
+          if (!commitEdit()) cancelEdit()
+        },
+      }
+      if (choices) {
+        return (
+          <div className="cell-editor">
+            <select
+              {...common}
+              ref={openPicker}
+              value={editing.text}
+              onChange={(e) => pickListValue(e.target.value)}
+              onBlur={() => cancelEdit()}
+            >
+              <option value="">{t('edit.notSet')}</option>
+              {choices.map((v) => <option key={v} value={v}>{optionLabel(c, v, player, t)}</option>)}
+            </select>
+          </div>
+        )
+      }
+      if (c.id === 'date') {
+        return (
+          <div className="cell-editor">
+            <input
+              {...common}
+              ref={openPicker}
+              type="date"
+              value={editing.text}
+              onChange={(e) => setEditing({ ...editing, text: e.target.value, error: undefined })}
+            />
+            {editing.error && <div id="cell-error" role="alert" className="cell-error">{editing.error}</div>}
+          </div>
+        )
+      }
       return (
         <div className="cell-editor">
           <input
