@@ -6,6 +6,7 @@ import { formatPlusMinus, formatSavePct, points, result, savePct, saves } from '
 import { ResultChip } from '../components/ResultChip'
 import { TeamLabel } from '../components/TeamLabel'
 import type { Column } from './columns'
+import { ageLabel } from './labels'
 import type { Totals } from './model'
 
 export function renderCell(col: Column, m: Match, player: Player, t: TFunction): ReactNode {
@@ -15,6 +16,7 @@ export function renderCell(col: Column, m: Match, player: Player, t: TFunction):
     case 'homeAway': return m.homeAway && t(`homeAway.${m.homeAway}`)
     case 'competition': return m.competition && t(`competition.${m.competition}`)
     case 'team': return <TeamLabel player={player} teamId={m.teamId} />
+    case 'age': return m.ageGroup && ageLabel(m.ageGroup, t)
     case 'position': return m.position && t(`positionLabel.${m.position}`)
     case 'result': return <ResultChip result={result(m)} />
     case 'score': return m.scoreFor === undefined ? '' : `${m.scoreFor}–${m.scoreAgainst}`

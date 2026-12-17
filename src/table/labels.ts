@@ -4,6 +4,9 @@ import { formatShortDate } from '../lib/format'
 import type { Column } from './columns'
 import type { FilterValue } from './model'
 
+/** "U12" stays as it is; "senior" is translated. */
+export const ageLabel = (value: string, t: TFunction) => (value === 'senior' ? t('age.senior') : value)
+
 /** The words shown for a value in a filter list or chip, e.g. "away" → "Away". */
 export function optionLabel(col: Column, value: string, player: Player, t: TFunction): string {
   switch (col.id) {
@@ -11,6 +14,7 @@ export function optionLabel(col: Column, value: string, player: Player, t: TFunc
     case 'competition': return t(`competition.${value}`)
     case 'result': return t(`resultTitle.${value}`)
     case 'position': return t(`positionLabel.${value}`)
+    case 'age': return ageLabel(value, t)
     case 'team': return player.teams.find((tm) => tm.id === value)?.name ?? value
     default: return value
   }

@@ -83,7 +83,8 @@
     "minutes": "Min",
     "notes": "Notes",
     "position": "Position",
-    "season": "Season"
+    "season": "Season",
+    "age": "Age"
   },
   "columnTitles": {
     "goals": "Goals",
@@ -106,7 +107,8 @@
     "shots": "Shots",
     "saves": "Saves",
     "notes": "Notes",
-    "season": "Season"
+    "season": "Season",
+    "age": "Age group"
   },
   "placeholder": {
     "comingSoon": "Coming in a later step.",
@@ -216,7 +218,8 @@
       "competition": "Use League, Cup, Tournament or Friendly.",
       "position": "Pick a position from the list.",
       "team": "Pick one of this player's teams.",
-      "readOnly": "Calculated automatically."
+      "readOnly": "Calculated automatically.",
+      "age": "Use an age group like U12, or Senior."
     },
     "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Space selects a row, Ctrl+Z undoes.",
     "notSet": "Not set"
@@ -252,7 +255,8 @@
       "season": "Group: season",
       "team": "Group: team",
       "opponent": "Group: opponent",
-      "competition": "Group: competition"
+      "competition": "Group: competition",
+      "age": "Group: age"
     },
     "noValue": "Not set",
     "collapse": "Hide matches in {{group}}",
@@ -340,6 +344,10 @@
     "savePct": "Share of shots stopped. .900 means 9 out of 10.",
     "goalsAgainst": "Goals let in while in net.",
     "minutes": "Minutes the goalie played.",
-    "notes": "Anything worth remembering about the match."
+    "notes": "Anything worth remembering about the match.",
+    "age": "The age group of the team in this match, like U12 (under 12). Players sometimes play a group up."
+  },
+  "age": {
+    "senior": "Senior"
   }
 }

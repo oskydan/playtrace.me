@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { Popover } from './Popover'
 
@@ -13,10 +13,26 @@ interface ListProps {
   options: SelectOption[]
   value: string
   onPick: (value: string) => void
+  /** Letters already typed before the list opened, so typing can carry on, e.g. "1" then "2" for U12. */
+  query?: string
 }
 
-/** The list inside a dropdown: arrow keys move, Enter picks, a letter jumps to the first match. */
-export function OptionList({ options, value, onPick }: ListProps) {
+/** Lower-case text to match typing against, plus a digits-only form so "12" finds "U12". */
+const matchTexts = (o: SelectOption) => {
+  const s = (o.text ?? String(o.label)).toLowerCase()
+  return [s, s.replace(/^[^\d]+(?=\d)/, '')]
+}
+
+/** Finds the option that starts with what was typed, looking from `from` onwards. */
+export function findTyped(options: SelectOption[], typed: string, from = 0): number | undefined {
+  const q = typed.toLowerCase()
+  return [...options.keys()].map((n) => (from + n) % options.length).find((n) => matchTexts(options[n]).some((s) => s.startsWith(q)))
+}
+
+/** The list inside a dropdown: arrow keys move, Enter picks, typing jumps to the first match. */
+export function OptionList({ options, value, onPick, query }: ListProps) {
+  // Quick typing builds up a search ("u", "u1", "u12"); a pause starts a new one.
+  const typed = useRef({ text: query ?? '', at: query ? Date.now() : 0 })
   const onKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
     const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')]
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement)
@@ -32,10 +48,14 @@ export function OptionList({ options, value, onPick }: ListProps) {
       case 'Tab': e.preventDefault(); return
     }
     if (e.key.length === 1 && /\S/.test(e.key)) {
-      const k = e.key.toLowerCase()
-      const texts = options.map((o) => (o.text ?? String(o.label)).toLowerCase())
-      const next = [...texts.keys()].map((n) => (i + 1 + n) % texts.length).find((n) => texts[n].startsWith(k))
+      const now = Date.now()
+      const fresh = now - typed.current.at > 900
+      typed.current = { text: (fresh ? '' : typed.current.text) + e.key, at: now }
+      // A new single letter moves on to the next match; a longer search stays on the first one.
+      const one = typed.current.text.length === 1
+      const next = findTyped(options, typed.current.text, one ? i + 1 : 0)
       if (next !== undefined) go(next)
+      else e.preventDefault()
     }
   }
   return (

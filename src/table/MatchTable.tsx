@@ -1,13 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Match, Player } from '../data/types'
+import { AGE_GROUPS, ageGroupFor, type AgeGroup, type Match, type Player } from '../data/types'
 import { newId, useMatchStore } from '../data/store'
 import { formatShortDate } from '../lib/format'
 import { usePersistentState } from '../lib/persist'
 import { Icon } from '../components/Icon'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Popover } from '../components/Popover'
-import { OptionList, Select } from '../components/Select'
+import { findTyped, OptionList, Select } from '../components/Select'
 import { positionOption } from './positionOption'
 import { TeamLabel } from '../components/TeamLabel'
 import { columnById, columnsFor, type Column } from './columns'
@@ -18,7 +18,7 @@ import { SelectionBar, bulkChoices, BULK_FIELDS, type BulkField } from './Select
 import { ViewsMenu } from './ViewsMenu'
 import { averageCell, renderCell, totalCell } from './cells'
 import { FilterPopover, type FilterOption } from './FilterPopover'
-import { describeFilter, optionLabel } from './labels'
+import { ageLabel, describeFilter, optionLabel } from './labels'
 import { computeTotals, isFilterActive, type Filters, type FilterValue, type SortKey } from './model'
 import { EDITABLE, editText, parseCell, parseTSV } from './parse'
 import { PasteDialog } from './PasteDialog'
@@ -42,7 +42,7 @@ interface Props {
 
 const NEW = 'new'
 type Active = { row: string; col: string }
-type Editing = { mode: 'replace' | 'edit'; text: string; error?: string; /** The cell a dropdown list opens under. */ anchor?: HTMLElement }
+type Editing = { mode: 'replace' | 'edit'; text: string; error?: string; /** The cell a dropdown list opens under. */ anchor?: HTMLElement; /** Letters typed to open a dropdown. */ typed?: string }
 type Notice = { text: string; undo?: boolean }
 
 const REQUIRED = ['date', 'opponent']
@@ -102,7 +102,12 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
   const [active, setActive] = useState<Active | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const draftDefaults = useMemo<Partial<Match>>(
-    () => ({ teamId: player.teams.find((tm) => tm.kind === 'main')?.id, position: player.position, jerseyNumber: player.jerseyNumber }),
+    () => ({
+      teamId: player.teams.find((tm) => tm.kind === 'main')?.id,
+      ageGroup: ageGroupFor(player.birthYear, new Date().toISOString().slice(0, 10)),
+      position: player.position,
+      jerseyNumber: player.jerseyNumber,
+    }),
     [player],
   )
   const [draft, setDraft] = useState<Partial<Match>>({})
@@ -184,7 +189,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
   const toggleAll = () => setSelected(allShownSelected ? new Set() : new Set(shownRows.map((m) => m.id)))
 
   const bulkSet = (field: BulkField, value: string) => {
-    const key = ({ competition: 'competition', homeAway: 'homeAway', team: 'teamId', position: 'position' } as const)[field]
+    const key = ({ competition: 'competition', homeAway: 'homeAway', team: 'teamId', age: 'ageGroup', position: 'position' } as const)[field]
     const before = selectedRows.filter((m) => m[key] !== value)
     if (before.length === 0) return
     const after = before.map((m) => ({ ...m, [key]: value }))
@@ -275,11 +280,12 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     if (cur.col === 'date') text = current
     else if (choices && initial !== undefined) {
       const col = columnById(cur.col)!
-      const found = choices.find((v) => optionLabel(col, v, player, t).toLowerCase().startsWith(initial.toLowerCase()))
-      text = found ?? current
+      const opts = choices.map((v) => (cur.col === 'position' ? positionOption(v, t) : { value: v, label: optionLabel(col, v, player, t) }))
+      const found = findTyped(opts, initial)
+      text = found !== undefined ? opts[found].value : current
     }
     const anchor = choices ? scrollRef.current?.querySelector<HTMLElement>(`[data-cell="${cur.row}|${cur.col}"]`) ?? undefined : undefined
-    setEditing({ mode, text, anchor })
+    setEditing({ mode, text, anchor, typed: choices ? initial : undefined })
   }
 
   const commitEdit = (): boolean => {
@@ -439,7 +445,9 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
       counts.set(String(v), (counts.get(String(v)) ?? 0) + 1)
     }
     const list = [...counts].map(([value, count]) => ({ value, count, label: optionLabel(col, value, player, t) }))
-    return col.id === 'season' ? list.sort((a, b) => b.value.localeCompare(a.value)) : list.sort((a, b) => a.label.localeCompare(b.label))
+    if (col.id === 'season') return list.sort((a, b) => b.value.localeCompare(a.value))
+    if (col.id === 'age') return list.sort((a, b) => AGE_GROUPS.indexOf(a.value as AgeGroup) - AGE_GROUPS.indexOf(b.value as AgeGroup))
+    return list.sort((a, b) => a.label.localeCompare(b.label))
   }
 
   const setFilter = (id: string, f: FilterValue | undefined) => {
@@ -519,6 +527,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                     ...choices.map((v) => (c.id === 'position' ? positionOption(v, t) : { value: v, label: optionLabel(c, v, player, t) })),
                   ]}
                   onPick={pickListValue}
+                  query={editing.typed}
                 />
               </Popover>
             )}
@@ -570,6 +579,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     switch (layout.groupBy) {
       case 'team': return <TeamLabel player={player} teamId={key} />
       case 'competition': return t(`competition.${key}`)
+      case 'age': return ageLabel(key, t)
       default: return key
     }
   }

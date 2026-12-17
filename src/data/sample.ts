@@ -2,7 +2,7 @@
  * Invented example data. These are not real children, teams or matches.
  * A small seeded random generator keeps the data the same every time.
  */
-import type { Competition, DecidedIn, HomeAway, Match, Player, Position } from './types'
+import { ageGroupFor, type Competition, type DecidedIn, type HomeAway, type Match, type Player, type Position } from './types'
 
 export const samplePlayers: Player[] = [
   {
@@ -67,6 +67,8 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
       rink: pick(rinks),
       competition,
       teamId: team.id,
+      // Most matches are in the player's own age group; select and national teams sometimes play a year up.
+      ageGroup: team.kind !== 'main' && r() < 0.25 ? ageGroupFor(player.birthYear - 1, day.toISOString().slice(0, 10)) : ageGroupFor(player.birthYear, day.toISOString().slice(0, 10)),
       jerseyNumber: player.jerseyNumber,
       // Skaters sometimes play another spot, e.g. a center moved to the wing.
       position: player.position !== 'goalie' && r() < 0.2 ? pick<Position>(['leftWing', 'rightWing']) : player.position,
@@ -94,7 +96,7 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
 export const sampleUpcoming: Match[] = [
   {
     id: 'u-1', playerId: 'p-leo', date: '2026-12-20', time: '10:30', opponent: 'Ogre Wolves',
-    homeAway: 'away', rink: 'Ogre Ice Hall', competition: 'league', teamId: 't-leo-main',
+    homeAway: 'away', rink: 'Ogre Ice Hall', competition: 'league', teamId: 't-leo-main', ageGroup: 'U12',
     jerseyNumber: 14, position: 'center',
   },
 ]

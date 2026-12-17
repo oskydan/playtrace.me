@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Match, Player } from '../data/types'
+import { ageLabel } from './labels'
 import { formatLongDate } from '../lib/format'
 import { result, seasonOf } from '../lib/stats'
 import { Icon } from '../components/Icon'
@@ -34,6 +35,7 @@ export function MatchPanel({ match, player, onClose, onPrev, onNext, onUpdate, o
     [t('columnTitles.homeAway'), match.homeAway && t(`homeAway.${match.homeAway}`)],
     [t('columnTitles.competition'), match.competition && t(`competition.${match.competition}`)],
     [t('columnTitles.team'), match.teamId && <TeamLabel player={player} teamId={match.teamId} />],
+    [t('columnTitles.age'), match.ageGroup && ageLabel(match.ageGroup, t)],
     [t('columnTitles.position'), match.position && t(`positionLabel.${match.position}`)],
     [t('panel.jersey'), match.jerseyNumber !== undefined && `#${match.jerseyNumber}`],
     [t('columnTitles.season'), match.date && seasonOf(match.date)],

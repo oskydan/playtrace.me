@@ -4,15 +4,15 @@
  * Pure functions, so they are easy to test.
  */
 import type { TFunction } from 'i18next'
-import type { Match, Player } from '../data/types'
+import { AGE_GROUPS, type Match, type Player } from '../data/types'
 import { formatSavePct } from '../lib/stats'
 import { columnById, type Column } from './columns'
 import { optionLabel } from './labels'
 import type { Filters, SortKey } from './model'
 
 export type Density = 'comfortable' | 'compact'
-export type GroupBy = 'none' | 'season' | 'team' | 'opponent' | 'competition'
-export const GROUP_OPTIONS: GroupBy[] = ['none', 'season', 'team', 'opponent', 'competition']
+export type GroupBy = 'none' | 'season' | 'team' | 'age' | 'opponent' | 'competition'
+export const GROUP_OPTIONS: GroupBy[] = ['none', 'season', 'team', 'age', 'opponent', 'competition']
 
 export interface Layout {
   /** Column ids in the order the parent chose. Columns missing here keep their default place. */
@@ -93,6 +93,10 @@ export function groupRows(rows: Match[], groupBy: GroupBy, player: Player): Grou
     switch (groupBy) {
       case 'team': {
         const i = player.teams.findIndex((tm) => tm.id === key)
+        return i === -1 ? 999 : i
+      }
+      case 'age': {
+        const i = (AGE_GROUPS as readonly string[]).indexOf(key)
         return i === -1 ? 999 : i
       }
       case 'competition': {
