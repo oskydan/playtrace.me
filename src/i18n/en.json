@@ -52,7 +52,7 @@
     "count": "{{count}} matches",
     "add": "Add match",
     "empty": "No matches yet. Add your first match and its stats will appear here.",
-    "previewNote": "This is a preview with invented example data. Sorting, filters and editing come in the next steps.",
+    "previewNote": "Invented example data. Click a column name to sort, or the funnel to filter.",
     "goalieLine": "{{saves}} saves, {{pct}}",
     "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P"
   },
@@ -75,7 +75,9 @@
     "savePct": "SV%",
     "goalsAgainst": "GA",
     "minutes": "Min",
-    "notes": "Notes"
+    "notes": "Notes",
+    "position": "Position",
+    "season": "Season"
   },
   "columnTitles": {
     "goals": "Goals",
@@ -86,7 +88,19 @@
     "shotsAgainst": "Shots against",
     "savePct": "Save percentage",
     "goalsAgainst": "Goals against",
-    "minutes": "Minutes played"
+    "minutes": "Minutes played",
+    "date": "Date",
+    "opponent": "Opponent",
+    "homeAway": "Home or away",
+    "competition": "Competition",
+    "team": "Team",
+    "position": "Position",
+    "result": "Result",
+    "score": "Score",
+    "shots": "Shots",
+    "saves": "Saves",
+    "notes": "Notes",
+    "season": "Season"
   },
   "placeholder": {
     "comingSoon": "Coming in a later step.",
@@ -123,5 +137,47 @@
     "main": "Main",
     "select": "Select",
     "national": "National"
+  },
+  "positionLabel": {
+    "forward": "Forward",
+    "defence": "Defence",
+    "goalie": "Goalie"
+  },
+  "table": {
+    "filteredBy": "Filtered by",
+    "clearAll": "Clear all",
+    "shown": "{{shown}} of {{total}} matches",
+    "sortBy": "Sort by {{column}}",
+    "filterColumn": "Filter {{column}}",
+    "removeFilter": "Remove {{column}} filter",
+    "allSeasons": "All seasons",
+    "season": "Season",
+    "totals": "Totals",
+    "average": "Average",
+    "perMatch": "per match",
+    "matchCount_one": "{{count}} match",
+    "matchCount_other": "{{count}} matches",
+    "record": "{{wins}} wins, {{draws}} draws, {{losses}} losses",
+    "noResults": "No matches fit these filters.",
+    "filter": {
+      "search": "Search",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "done": "Done",
+      "min": "From",
+      "max": "To",
+      "from": "From",
+      "to": "To",
+      "contains": "Contains"
+    },
+    "chip": {
+      "between": "{{min}} to {{max}}",
+      "atLeast": "at least {{min}}",
+      "atMost": "at most {{max}}",
+      "from": "from {{from}}",
+      "until": "until {{to}}",
+      "contains": "contains “{{text}}”",
+      "nSelected": "{{count}} selected"
+    }
   }
 }
