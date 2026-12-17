@@ -1,16 +1,16 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import type { Match, Player } from '../data/types'
+import { newId, useMatchStore } from '../data/store'
 import { formatShortDate } from '../lib/format'
-import { formatPlusMinus, formatSavePct, points, result, savePct, saves } from '../lib/stats'
 import { Icon } from '../components/Icon'
-import { ResultChip } from '../components/ResultChip'
-import { TeamLabel } from '../components/TeamLabel'
 import { columnById, columnsFor, type Column } from './columns'
+import { averageCell, renderCell, totalCell } from './cells'
 import { FilterPopover, type FilterOption } from './FilterPopover'
 import { describeFilter, optionLabel } from './labels'
-import { computeTotals, isFilterActive, type Filters, type FilterValue, type SortKey, type Totals } from './model'
+import { computeTotals, isFilterActive, type Filters, type FilterValue, type SortKey } from './model'
+import { EDITABLE, editText, parseCell, parseTSV } from './parse'
+import { PasteDialog } from './PasteDialog'
 
 interface Props {
   player: Player
@@ -22,73 +22,242 @@ interface Props {
   onFiltersChange: (f: Filters) => void
   sort: SortKey[]
   onSortChange: (s: SortKey[]) => void
+  /** Set by the page's "Paste rows" button. */
+  pasteOpen: boolean
+  onPasteOpenChange: (open: boolean) => void
 }
 
-function renderCell(col: Column, m: Match, player: Player, t: TFunction): ReactNode {
-  switch (col.id) {
-    case 'date': return formatShortDate(m.date)
-    case 'opponent': return m.opponent
-    case 'homeAway': return m.homeAway && t(`homeAway.${m.homeAway}`)
-    case 'competition': return m.competition && t(`competition.${m.competition}`)
-    case 'team': return <TeamLabel player={player} teamId={m.teamId} />
-    case 'position': return m.position && t(`positionLabel.${m.position}`)
-    case 'result': return <ResultChip result={result(m)} />
-    case 'score': return m.scoreFor === undefined ? '' : `${m.scoreFor}–${m.scoreAgainst}`
-    case 'goals': return m.goals
-    case 'assists': return m.assists
-    case 'points': return points(m)
-    case 'shots': return m.shots
-    case 'plusMinus': return formatPlusMinus(m.plusMinus)
-    case 'pim': return m.penaltyMinutes
-    case 'shotsAgainst': return m.shotsAgainst
-    case 'saves': return saves(m)
-    case 'savePct': return formatSavePct(savePct(m))
-    case 'goalsAgainst': return m.goalsAgainst
-    case 'minutes': return m.minutes
-    case 'notes': return m.notes
-    default: return null
-  }
-}
+const NEW = 'new'
+type Active = { row: string; col: string }
+type Editing = { mode: 'replace' | 'edit'; text: string; error?: string }
+type Notice = { text: string; undo?: boolean }
 
-const fmt = (v: number, digits: number) => (Number.isInteger(v) && digits === 0 ? String(v) : v.toFixed(digits))
+const REQUIRED = ['date', 'opponent']
 
-function totalCell(col: Column, tot: Totals, t: TFunction): ReactNode {
-  switch (col.id) {
-    case 'date': return t('table.totals')
-    case 'opponent': return t('table.matchCount', { count: tot.count })
-    case 'result':
-      return <span title={t('table.record', { wins: tot.wins, draws: tot.draws, losses: tot.losses })}>{`${tot.wins}–${tot.draws}–${tot.losses}`}</span>
-    case 'score': return tot.played ? `${tot.goalsFor}–${tot.goalsAgainst}` : ''
-    case 'savePct': return formatSavePct(tot.savePct)
-    case 'plusMinus': return tot.sums.plusMinus?.n ? formatPlusMinus(tot.sums.plusMinus.sum) : ''
-  }
-  const s = tot.sums[col.id]
-  return s?.n ? s.sum : ''
-}
-
-function averageCell(col: Column, tot: Totals, t: TFunction): ReactNode {
-  switch (col.id) {
-    case 'date': return t('table.average')
-    case 'opponent': return t('table.perMatch')
-    case 'score': return tot.played ? `${fmt(tot.goalsFor / tot.played, 1)}–${fmt(tot.goalsAgainst / tot.played, 1)}` : ''
-    case 'savePct': return formatSavePct(tot.savePct)
-    case 'plusMinus': {
-      const s = tot.sums.plusMinus
-      if (!s?.n) return ''
-      const v = Math.round((s.sum / s.n) * 10) / 10
-      return v > 0 ? `+${v.toFixed(1)}` : v < 0 ? `−${(-v).toFixed(1)}` : '0.0'
-    }
-  }
-  const s = tot.sums[col.id]
-  return s?.n ? fmt(s.sum / s.n, col.id === 'minutes' ? 1 : 2) : ''
-}
-
-export function MatchTable({ player, allRows, rows, filters, onFiltersChange, sort, onSortChange }: Props) {
+export function MatchTable({ player, allRows, rows, filters, onFiltersChange, sort, onSortChange, pasteOpen, onPasteOpenChange }: Props) {
   const { t } = useTranslation()
+  const store = useMatchStore()
   const columns = useMemo(() => columnsFor(player).filter((c) => !c.hidden), [player])
   const totals = useMemo(() => computeTotals(rows, columns, player), [rows, columns, player])
   const [openFilter, setOpenFilter] = useState<{ id: string; anchor: HTMLElement } | null>(null)
   const closeFilter = useCallback(() => setOpenFilter(null), [])
+
+  // Spreadsheet state
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<Active | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const draftDefaults = useMemo<Partial<Match>>(
+    () => ({ teamId: player.teams.find((tm) => tm.kind === 'main')?.id, position: player.position, jerseyNumber: player.jerseyNumber }),
+    [player],
+  )
+  const [draft, setDraft] = useState<Partial<Match>>({})
+  const [draftMissing, setDraftMissing] = useState<string[]>([])
+  const [pasteText, setPasteText] = useState('')
+  const [notice, setNotice] = useState<Notice | null>(null)
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 6000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  const rowKeys = useMemo(() => [NEW, ...rows.map((m) => m.id)], [rows])
+  const draftMatch: Match = { id: NEW, playerId: player.id, date: '', opponent: '', ...draftDefaults, ...draft }
+  const matchFor = (key: string): Match | undefined => (key === NEW ? draftMatch : rows.find((m) => m.id === key))
+
+  // If the active row disappears (filtered out or undone), drop the selection.
+  const activeValid = active && rowKeys.includes(active.row) && columns.some((c) => c.id === active.col)
+  const cur = activeValid ? active : null
+
+  const focusGrid = () => scrollRef.current?.focus({ preventScroll: true })
+
+  // Keep the active cell in view.
+  useEffect(() => {
+    if (!cur) return
+    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-cell="${cur.row}|${cur.col}"]`)
+    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [cur?.row, cur?.col]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Saves the new-match row if it has a date and an opponent. Returns false if something is missing. */
+  const saveDraft = (): boolean => {
+    if (Object.keys(draft).length === 0) return true
+    const missing = REQUIRED.filter((k) => !draft[k as keyof Match])
+    if (missing.length) {
+      setDraftMissing(missing)
+      return false
+    }
+    const m: Match = { ...draftMatch, id: newId(), playerId: player.id }
+    store.apply({ type: 'add', matches: [m] })
+    setDraft({})
+    setDraftMissing([])
+    setNotice({ text: t('edit.added', { date: formatShortDate(m.date), opponent: m.opponent }), undo: true })
+    return true
+  }
+
+  const moveTo = (row: string, col: string) => {
+    if (cur?.row === NEW && row !== NEW && !saveDraft()) return
+    setActive({ row, col })
+  }
+
+  const move = (dRow: number, dCol: number) => {
+    if (!cur) {
+      setActive({ row: rowKeys[Math.min(1, rowKeys.length - 1)], col: columns[0].id })
+      return
+    }
+    const r = rowKeys.indexOf(cur.row)
+    const c = columns.findIndex((x) => x.id === cur.col)
+    const nr = Math.max(0, Math.min(rowKeys.length - 1, r + dRow))
+    const nc = Math.max(0, Math.min(columns.length - 1, c + dCol))
+    moveTo(rowKeys[nr], columns[nc].id)
+  }
+
+  /** Writes a typed value into a cell. Returns false (and shows why) if it can't be read. */
+  const writeCell = (rowKey: string, colId: string, text: string): boolean => {
+    const res = parseCell(colId, text, player)
+    if (!res.ok) {
+      if (rowKey === NEW && res.error === 'required') {
+        const next = { ...draft }
+        delete next[colId as keyof Match]
+        setDraft(next)
+        return true
+      }
+      setEditing((e) => (e ? { ...e, error: t(`edit.errors.${res.error}`) } : e))
+      return false
+    }
+    if (rowKey === NEW) {
+      setDraft((d) => ({ ...d, ...res.patch }))
+      setDraftMissing((ms) => ms.filter((k) => !(k in res.patch)))
+      return true
+    }
+    const before = rows.find((m) => m.id === rowKey)
+    if (!before) return true
+    const after = { ...before, ...res.patch }
+    const changed = Object.keys(res.patch).some((k) => before[k as keyof Match] !== after[k as keyof Match])
+    if (changed) store.apply({ type: 'update', before, after })
+    return true
+  }
+
+  const startEdit = (mode: Editing['mode'], initial?: string) => {
+    if (!cur || !EDITABLE.has(cur.col)) {
+      if (cur) setNotice({ text: t('edit.calculated') })
+      return
+    }
+    const m = matchFor(cur.row)
+    setEditing({ mode, text: initial ?? (m ? editText(cur.col, m, player) : '') })
+  }
+
+  const commitEdit = (): boolean => {
+    if (!cur || !editing) return true
+    const ok = writeCell(cur.row, cur.col, editing.text)
+    if (ok) {
+      setEditing(null)
+      focusGrid()
+    }
+    return ok
+  }
+
+  const cancelEdit = () => {
+    setEditing(null)
+    focusGrid()
+  }
+
+  const undo = () => {
+    setEditing(null)
+    store.undo()
+  }
+
+  const onGridKeyDown = (e: React.KeyboardEvent) => {
+    if (editing || e.target !== scrollRef.current) return
+    const mod = e.ctrlKey || e.metaKey
+    if (mod && e.key.toLowerCase() === 'z') {
+      e.preventDefault()
+      if (e.shiftKey) store.redo()
+      else undo()
+      return
+    }
+    if (mod && e.key.toLowerCase() === 'y') {
+      e.preventDefault()
+      store.redo()
+      return
+    }
+    if (mod && e.key === 'Enter' && cur?.row === NEW) {
+      e.preventDefault()
+      saveDraft()
+      return
+    }
+    if (mod || e.altKey) return
+    switch (e.key) {
+      case 'ArrowUp': e.preventDefault(); move(-1, 0); return
+      case 'ArrowDown': e.preventDefault(); move(1, 0); return
+      case 'ArrowLeft': e.preventDefault(); move(0, -1); return
+      case 'ArrowRight': e.preventDefault(); move(0, 1); return
+      case 'Tab':
+        if (!cur) return
+        e.preventDefault()
+        move(0, e.shiftKey ? -1 : 1)
+        return
+      case 'Enter':
+      case 'F2':
+        e.preventDefault()
+        if (!cur) move(0, 0)
+        else startEdit('edit')
+        return
+      case 'Escape':
+        if (cur?.row === NEW) {
+          setDraft({})
+          setDraftMissing([])
+        }
+        return
+      case 'Delete':
+      case 'Backspace':
+        if (cur && EDITABLE.has(cur.col) && !(cur.row !== NEW && REQUIRED.includes(cur.col))) {
+          e.preventDefault()
+          writeCell(cur.row, cur.col, '')
+        }
+        return
+    }
+    if (cur && e.key.length === 1) {
+      e.preventDefault()
+      startEdit('replace', e.key)
+    }
+  }
+
+  const onEditorKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation()
+    if (!editing) return
+    const quickMove = editing.mode === 'replace'
+    const go = (dRow: number, dCol: number) => {
+      e.preventDefault()
+      if (commitEdit()) move(dRow, dCol)
+    }
+    switch (e.key) {
+      case 'Enter':
+        // In the new-match row, Enter moves right so you can fill the row in one go.
+        if (cur?.row === NEW) go(0, 1)
+        else go(1, 0)
+        return
+      case 'Tab': go(0, e.shiftKey ? -1 : 1); return
+      case 'Escape': e.preventDefault(); cancelEdit(); return
+      case 'ArrowUp': if (quickMove) go(-1, 0); return
+      case 'ArrowDown': if (quickMove) go(1, 0); return
+      case 'ArrowLeft': if (quickMove) go(0, -1); return
+      case 'ArrowRight': if (quickMove) go(0, 1); return
+    }
+  }
+
+  const onGridPaste = (e: React.ClipboardEvent) => {
+    if (editing) return
+    const text = e.clipboardData.getData('text/plain')
+    if (!text) return
+    e.preventDefault()
+    const grid = parseTSV(text)
+    if (grid.length === 1 && grid[0].length === 1 && cur && EDITABLE.has(cur.col)) {
+      writeCell(cur.row, cur.col, grid[0][0])
+      return
+    }
+    setPasteText(text)
+    onPasteOpenChange(true)
+  }
 
   // Left offsets for the frozen columns (date, opponent).
   const frozenLeft = useMemo(() => {
@@ -108,7 +277,6 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     let next: SortKey | undefined
     if (!current) next = { columnId: col.id, dir: first }
     else if (current.dir === first) next = { columnId: col.id, dir: first === 'asc' ? 'desc' : 'asc' }
-    // Third click removes the sort on this column.
     const others = sort.filter((s) => s.columnId !== col.id)
     if (e.shiftKey) onSortChange(next ? [...others, next] : others)
     else onSortChange(next ? [next] : [])
@@ -132,19 +300,75 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     onFiltersChange(next)
   }
 
-  const active = Object.entries(filters).filter(([, f]) => isFilterActive(f))
+  const activeFilters = Object.entries(filters).filter(([, f]) => isFilterActive(f))
 
-  const cellProps = (c: Column, extra = '') => ({
-    className: [c.align === 'right' ? 'num' : '', c.frozen ? 'frozen' : '', c.id === lastFrozen ? 'frozen-edge' : '', `col-${c.id}`, extra].filter(Boolean).join(' '),
-    style: c.frozen ? { left: frozenLeft[c.id], width: c.width, minWidth: c.width, maxWidth: c.width } : { minWidth: c.width },
-  })
+  const cellProps = (c: Column, rowKey?: string, extra = '') => {
+    const isActive = rowKey !== undefined && cur?.row === rowKey && cur.col === c.id
+    const missing = rowKey === NEW && draftMissing.includes(c.id)
+    return {
+      className: [
+        c.align === 'right' ? 'num' : '', c.frozen ? 'frozen' : '', c.id === lastFrozen ? 'frozen-edge' : '', `col-${c.id}`,
+        isActive ? 'active' : '', isActive && editing ? 'editing' : '', missing ? 'missing' : '',
+        rowKey !== undefined && !EDITABLE.has(c.id) ? 'calc' : '', extra,
+      ].filter(Boolean).join(' '),
+      style: c.frozen ? { left: frozenLeft[c.id], width: c.width, minWidth: c.width, maxWidth: c.width } : { minWidth: c.width },
+      ...(rowKey !== undefined && {
+        'data-cell': `${rowKey}|${c.id}`,
+        onMouseDown: (e: React.MouseEvent) => {
+          if (isActive && editing) return
+          if (editing && !commitEdit()) cancelEdit()
+          e.preventDefault()
+          focusGrid()
+          moveTo(rowKey, c.id)
+        },
+        onDoubleClick: () => startEdit('edit'),
+      }),
+    }
+  }
+
+  const cellContent = (c: Column, rowKey: string, m: Match) => {
+    if (cur?.row === rowKey && cur.col === c.id && editing) {
+      return (
+        <div className="cell-editor">
+          <input
+            autoFocus
+            aria-label={longLabel(c)}
+            aria-invalid={!!editing.error}
+            aria-describedby={editing.error ? 'cell-error' : undefined}
+            value={editing.text}
+            list={c.type === 'set' ? `options-${c.id}` : undefined}
+            onChange={(e) => setEditing({ ...editing, text: e.target.value, error: undefined })}
+            onKeyDown={onEditorKeyDown}
+            onBlur={() => {
+              if (!commitEdit()) cancelEdit()
+            }}
+          />
+          {editing.error && <div id="cell-error" role="alert" className="cell-error">{editing.error}</div>}
+        </div>
+      )
+    }
+    return renderCell(c, m, player, t)
+  }
+
+  const draftEmpty = Object.keys(draft).length === 0
 
   return (
     <div className="match-table">
-      {active.length > 0 && (
+      <div className="table-actions">
+        <button className="btn" onClick={undo} disabled={!store.canUndo} title={t('edit.undoShortcut')}>
+          <Icon name="undo" size={16} />{t('edit.undo')}
+        </button>
+        <button className="btn" onClick={store.redo} disabled={!store.canRedo} title={t('edit.redoShortcut')}>
+          <Icon name="redo" size={16} />{t('edit.redo')}
+        </button>
+        <span className="hint">{t('edit.keyboardHelp')}</span>
+        {activeFilters.length === 0 && <span className="hint filter-count">{t('table.shown', { shown: rows.length, total: allRows.length })}</span>}
+      </div>
+
+      {activeFilters.length > 0 && (
         <div className="filter-bar">
           <span className="hint">{t('table.filteredBy')}</span>
-          {active.map(([id, f]) => {
+          {activeFilters.map(([id, f]) => {
             const col = columnById(id)!
             return (
               <span key={id} className="fchip">
@@ -160,7 +384,15 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
         </div>
       )}
 
-      <div className="table-scroll" tabIndex={0} aria-label={t('nav.matches')}>
+      <div
+        ref={scrollRef}
+        className="table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={t('nav.matches')}
+        onKeyDown={onGridKeyDown}
+        onPaste={onGridPaste}
+      >
         <table className="data-table grid">
           <thead>
             <tr>
@@ -168,12 +400,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                 const s = sort.find((x) => x.columnId === c.id)
                 const filtered = isFilterActive(filters[c.id])
                 return (
-                  <th
-                    key={c.id}
-                    scope="col"
-                    aria-sort={s ? (s.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                    {...cellProps(c)}
-                  >
+                  <th key={c.id} scope="col" aria-sort={s ? (s.dir === 'asc' ? 'ascending' : 'descending') : undefined} {...cellProps(c)}>
                     <div className={`th-inner ${c.align === 'right' ? 'th-right' : ''}`}>
                       <button className="th-sort" title={longLabel(c)} onClick={(e) => onSortClick(c, e)}>
                         {label(c)}
@@ -199,14 +426,30 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
             </tr>
           </thead>
           <tbody>
+            <tr className={`new-row ${draftEmpty ? 'empty' : 'dirty'}`}>
+              {columns.map((c) => {
+                const showHint = draftEmpty && c.id === 'opponent' && !(cur?.row === NEW && cur.col === c.id && editing)
+                const Tag = c.id === 'opponent' ? 'th' : 'td'
+                return (
+                  <Tag key={c.id} {...(c.id === 'opponent' ? { scope: 'row' } : {})} {...cellProps(c, NEW)}>
+                    {showHint ? <span className="new-hint"><Icon name="plus" size={14} />{t('edit.newRowHint')}</span> : draftEmpty && !(cur?.row === NEW && cur.col === c.id && editing) ? null : cellContent(c, NEW, draftMatch)}
+                  </Tag>
+                )
+              })}
+            </tr>
+            {!draftEmpty && (
+              <tr className="new-row-note" aria-live="polite">
+                <td colSpan={columns.length}>{t('edit.newRowSaveHint')}</td>
+              </tr>
+            )}
             {rows.map((m) => (
-              <tr key={m.id}>
+              <tr key={m.id} className={cur?.row === m.id ? 'active-row' : undefined}>
                 {columns.map((c) =>
                   c.id === 'opponent' ? (
-                    <th key={c.id} scope="row" {...cellProps(c)}>{renderCell(c, m, player, t)}</th>
+                    <th key={c.id} scope="row" {...cellProps(c, m.id)}>{cellContent(c, m.id, m)}</th>
                   ) : (
-                    <td key={c.id} {...cellProps(c, c.id === 'points' || c.id === 'savePct' ? 'strong' : '')}>
-                      {renderCell(c, m, player, t)}
+                    <td key={c.id} {...cellProps(c, m.id, c.id === 'points' || c.id === 'savePct' ? 'strong' : '')}>
+                      {cellContent(c, m.id, m)}
                     </td>
                   ),
                 )}
@@ -230,6 +473,21 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
             </tr>
           </tfoot>
         </table>
+        {/* Suggestions while typing in list columns */}
+        {columns.filter((c) => c.type === 'set').map((c) => (
+          <datalist key={c.id} id={`options-${c.id}`}>
+            {options(c).map((o) => <option key={o.value} value={o.label} />)}
+          </datalist>
+        ))}
+      </div>
+
+      <div className="toast-region" aria-live="polite">
+        {notice && (
+          <div className="toast">
+            <span>{notice.text}</span>
+            {notice.undo && <button className="link-btn" onClick={() => { undo(); setNotice(null) }}>{t('edit.undo')}</button>}
+          </div>
+        )}
       </div>
 
       {openFilter && (
@@ -243,7 +501,23 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           onClose={closeFilter}
         />
       )}
+
+      {pasteOpen && (
+        <PasteDialog
+          player={player}
+          existing={allRows}
+          initialText={pasteText}
+          onClose={() => {
+            setPasteText('')
+            onPasteOpenChange(false)
+            focusGrid()
+          }}
+          onAdd={(ms) => {
+            store.apply({ type: 'add', matches: ms })
+            setNotice({ text: t('paste.added', { count: ms.length }), undo: true })
+          }}
+        />
+      )}
     </div>
   )
 }
-

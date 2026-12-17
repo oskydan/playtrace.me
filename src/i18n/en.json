@@ -108,7 +108,9 @@
     "opponents": "Every team you have played, with your record against them.",
     "seasons": "Season totals and averages, one row per season.",
     "next": "Time, rink, map, past results against this opponent and your checklist.",
-    "more": "Account, family sharing, export and settings."
+    "more": "Account, family sharing, export and settings.",
+    "resetData": "Reset example data",
+    "resetDataHint": "Puts the invented example matches back, removing any changes you made while trying the app."
   },
   "add": {
     "title": "Add match",
@@ -179,5 +181,53 @@
       "contains": "contains “{{text}}”",
       "nSelected": "{{count}} selected"
     }
+  },
+  "edit": {
+    "newRowHint": "New match: type a date, or paste rows from Excel",
+    "newRowSaveHint": "Fill in date and opponent. The match saves when you leave the row (or press Ctrl+Enter).",
+    "calculated": "Calculated automatically",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undoShortcut": "Undo (Ctrl+Z)",
+    "redoShortcut": "Redo (Ctrl+Shift+Z)",
+    "added": "Match added: {{date}}, {{opponent}}",
+    "updated": "Saved",
+    "errors": {
+      "required": "This is needed for every match.",
+      "date": "Use a date like 12.12.2026 or 12 Dec.",
+      "score": "Use our goals first, like 5-3, 4-3 OT or 3-4 SO.",
+      "number": "Use a whole number.",
+      "negative": "This can't be below zero.",
+      "homeAway": "Use Home or Away.",
+      "competition": "Use League, Cup, Tournament or Friendly.",
+      "position": "Use Forward, Defence or Goalie.",
+      "team": "Pick one of this player's teams.",
+      "readOnly": "Calculated automatically."
+    },
+    "keyboardHelp": "Arrow keys move, Enter edits, Tab moves right, Ctrl+Z undoes."
+  },
+  "paste": {
+    "button": "Paste rows",
+    "title": "Paste matches from Excel or Google Sheets",
+    "intro": "Copy rows in your spreadsheet, then paste them here (Ctrl+V or ⌘V). Check the preview before adding.",
+    "placeholder": "Paste here",
+    "headerDetected": "The first row looks like column names, so it isn't added as a match.",
+    "columnFor": "Column {{n}}",
+    "skip": "Skip this column",
+    "status": "Status",
+    "ready": "Ready",
+    "duplicate": "Already in the table",
+    "problem": "Needs fixing",
+    "summary_one": "{{count}} match ready.",
+    "summary_other": "{{count}} matches ready.",
+    "skipped_one": "{{count}} row will be skipped.",
+    "skipped_other": "{{count}} rows will be skipped.",
+    "add_one": "Add {{count}} match",
+    "add_other": "Add {{count}} matches",
+    "cancel": "Cancel",
+    "clear": "Paste something else",
+    "added_one": "Added {{count}} match.",
+    "added_other": "Added {{count}} matches.",
+    "missing": "Missing {{fields}}"
   }
 }

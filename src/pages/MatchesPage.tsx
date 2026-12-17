@@ -34,6 +34,7 @@ export function MatchesPage() {
   )
   const setFilters = (f: Filters) => setFilterState({ playerId: player.id, filters: f })
   const [sort, setSort] = useState<SortKey[]>([{ columnId: 'date', dir: 'desc' }])
+  const [pasteOpen, setPasteOpen] = useState(false)
 
   const rows = useMemo(() => sortRows(applyFilters(all, filters, player), sort, player), [all, filters, sort, player])
   const seasonFilter = filters.season?.kind === 'set' ? filters.season.values : []
@@ -60,6 +61,10 @@ export function MatchesPage() {
               </select>
               <Icon name="chevron" size={16} />
             </label>
+            <button className="btn" onClick={() => setPasteOpen(true)}>
+              <Icon name="paste" size={16} />
+              {t('paste.button')}
+            </button>
             <Link to="/add" className="btn btn-accent">
               <Icon name="plus" size={16} />
               {t('matches.add')}
@@ -78,7 +83,6 @@ export function MatchesPage() {
 
       {all.length > 0 && (
         <>
-          <p className="hint desktop-only">{t('matches.previewNote')}</p>
           <div className="desktop-only">
             <MatchTable
               player={player}
@@ -88,6 +92,8 @@ export function MatchesPage() {
               onFiltersChange={setFilters}
               sort={sort}
               onSortChange={setSort}
+              pasteOpen={pasteOpen}
+              onPasteOpenChange={setPasteOpen}
             />
           </div>
 

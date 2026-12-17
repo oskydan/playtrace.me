@@ -11,6 +11,7 @@ import './styles/tokens.css'
 import './index.css'
 import './i18n'
 import App from './App.tsx'
+import { MatchStoreProvider } from './data/store'
 
 // Apply the saved theme before the first paint, so dark mode doesn't flash.
 const savedTheme = localStorage.getItem('playtrace.theme')
@@ -19,7 +20,9 @@ if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.se
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <MatchStoreProvider>
+        <App />
+      </MatchStoreProvider>
     </BrowserRouter>
   </StrictMode>,
 )
