@@ -2,12 +2,18 @@ import type { Match, Result } from '../data/types'
 
 export const isPlayed = (m: Match) => m.scoreFor !== undefined && m.scoreAgainst !== undefined
 
+/** Win, loss or draw, and whether a win or loss came in overtime (OT) or a shootout (SO). */
 export function result(m: Match): Result | undefined {
   if (!isPlayed(m)) return undefined
-  if (m.scoreFor! > m.scoreAgainst!) return 'win'
-  if (m.scoreFor! < m.scoreAgainst!) return 'loss'
-  return 'tie'
+  if (m.scoreFor === m.scoreAgainst) return 'draw'
+  const won = m.scoreFor! > m.scoreAgainst!
+  if (m.decidedIn === 'overtime') return won ? 'otWin' : 'otLoss'
+  if (m.decidedIn === 'shootout') return won ? 'soWin' : 'soLoss'
+  return won ? 'win' : 'loss'
 }
+
+export const isWin = (r?: Result) => r === 'win' || r === 'otWin' || r === 'soWin'
+export const isLoss = (r?: Result) => r === 'loss' || r === 'otLoss' || r === 'soLoss'
 
 /** Points = goals + assists. Undefined when neither was recorded. */
 export function points(m: Match): number | undefined {

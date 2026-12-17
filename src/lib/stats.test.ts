@@ -21,7 +21,13 @@ describe('stats', () => {
   it('works out the result', () => {
     expect(result({ ...base, scoreFor: 5, scoreAgainst: 3 })).toBe('win')
     expect(result({ ...base, scoreFor: 1, scoreAgainst: 3 })).toBe('loss')
-    expect(result({ ...base, scoreFor: 2, scoreAgainst: 2 })).toBe('tie')
+    expect(result({ ...base, scoreFor: 2, scoreAgainst: 2 })).toBe('draw')
+    expect(result({ ...base, scoreFor: 2, scoreAgainst: 2, decidedIn: 'shootout' })).toBe('draw')
+    expect(result({ ...base, scoreFor: 3, scoreAgainst: 2, decidedIn: 'overtime' })).toBe('otWin')
+    expect(result({ ...base, scoreFor: 2, scoreAgainst: 3, decidedIn: 'overtime' })).toBe('otLoss')
+    expect(result({ ...base, scoreFor: 4, scoreAgainst: 3, decidedIn: 'shootout' })).toBe('soWin')
+    expect(result({ ...base, scoreFor: 3, scoreAgainst: 4, decidedIn: 'shootout' })).toBe('soLoss')
+    expect(result({ ...base, scoreFor: 4, scoreAgainst: 3, decidedIn: 'regulation' })).toBe('win')
     expect(result(base)).toBeUndefined()
   })
   it('puts dates in the right season', () => {

@@ -2,11 +2,24 @@
  * Invented example data. These are not real children, teams or matches.
  * A small seeded random generator keeps the data the same every time.
  */
-import type { Competition, HomeAway, Match, Player } from './types'
+import type { Competition, DecidedIn, HomeAway, Match, Player } from './types'
 
 export const samplePlayers: Player[] = [
-  { id: 'p-leo', name: 'Leo Bērziņš', jerseyNumber: 14, position: 'forward', birthYear: 2015 },
-  { id: 'p-anna', name: 'Anna Bērziņa', jerseyNumber: 31, position: 'goalie', birthYear: 2017 },
+  {
+    id: 'p-leo', name: 'Leo Bērziņš', jerseyNumber: 14, position: 'forward', birthYear: 2015,
+    teams: [
+      { id: 't-leo-main', name: 'HK Daugava U12', kind: 'main' },
+      { id: 't-leo-select', name: 'Rīga Select U12', kind: 'select' },
+      { id: 't-leo-national', name: 'Latvia U12', kind: 'national' },
+    ],
+  },
+  {
+    id: 'p-anna', name: 'Anna Bērziņa', jerseyNumber: 31, position: 'goalie', birthYear: 2017,
+    teams: [
+      { id: 't-anna-main', name: 'HK Daugava U10', kind: 'main' },
+      { id: 't-anna-select', name: 'Kurzeme Select U10', kind: 'select' },
+    ],
+  },
 ]
 
 const opponents = [
@@ -32,8 +45,18 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
   for (let i = 0; i < count; i++) {
     day.setUTCDate(day.getUTCDate() - int(3, 8))
     const competition: Competition = pick(['league', 'league', 'league', 'cup', 'tournament', 'friendly'])
-    const scoreFor = int(0, 7)
-    const scoreAgainst = int(0, 6)
+    let scoreFor = int(0, 7)
+    let scoreAgainst = int(0, 6)
+    if (r() < 0.22) scoreAgainst = scoreFor
+    // Tied matches: friendlies and tournaments can end in a draw; league and cup go to overtime or a shootout.
+    let decidedIn: DecidedIn | undefined
+    if (scoreFor === scoreAgainst && (competition === 'league' || competition === 'cup')) {
+      decidedIn = r() < 0.5 ? 'overtime' : 'shootout'
+      if (r() < 0.5) scoreFor++
+      else scoreAgainst++
+    }
+    const teamRoll = r()
+    const team = teamRoll < 0.75 ? player.teams[0] : teamRoll < 0.92 || player.teams.length < 3 ? player.teams[1] : player.teams[2]
     const m: Match = {
       id: `${player.id}-m${i}`,
       playerId: player.id,
@@ -43,12 +66,13 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
       homeAway: pick<HomeAway>(['home', 'away']),
       rink: pick(rinks),
       competition,
-      team: r() < 0.85 ? 'U12 A' : 'U12 B',
+      teamId: team.id,
       jerseyNumber: player.jerseyNumber,
       position: player.position,
       notes: pick(notes) || undefined,
       scoreFor,
       scoreAgainst,
+      decidedIn,
     }
     if (player.position === 'goalie') {
       m.shotsAgainst = scoreAgainst + int(8, 28)
@@ -69,7 +93,7 @@ export function generateMatches(player: Player, count: number, seed = 7, endDate
 export const sampleUpcoming: Match[] = [
   {
     id: 'u-1', playerId: 'p-leo', date: '2026-12-20', time: '10:30', opponent: 'Ogre Wolves',
-    homeAway: 'away', rink: 'Ogre Ice Hall', competition: 'league', team: 'U12 A',
+    homeAway: 'away', rink: 'Ogre Ice Hall', competition: 'league', teamId: 't-leo-main',
     jerseyNumber: 14, position: 'forward',
   },
 ]

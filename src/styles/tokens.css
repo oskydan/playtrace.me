@@ -47,7 +47,7 @@
   --c-select-bg: #E3ECFA;
   --c-win: #0B6B3A;  --c-win-bg: #DDF3E6;
   --c-loss: #9E1027; --c-loss-bg: #FBE3E7;
-  --c-tie: #4A5D72;  --c-tie-bg: #E6EBF1;
+  --c-draw: #7A5300; --c-draw-bg: #FFF0C2;
   --c-danger: #9E1027;
   --shadow-panel: 0 8px 32px rgb(14 35 56 / 0.18);
 
@@ -68,7 +68,7 @@
   --c-select-bg: #1B3352;
   --c-win: #7EE0A6;  --c-win-bg: #143526;
   --c-loss: #FF9DAB; --c-loss-bg: #3E1821;
-  --c-tie: #C3CFDB;  --c-tie-bg: #22344A;
+  --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
   --c-danger: #FF9DAB;
   --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -88,7 +88,7 @@
     --c-select-bg: #1B3352;
     --c-win: #7EE0A6;  --c-win-bg: #143526;
     --c-loss: #FF9DAB; --c-loss-bg: #3E1821;
-    --c-tie: #C3CFDB;  --c-tie-bg: #22344A;
+    --c-draw: #FFD666; --c-draw-bg: #3A2F0B;
     --c-danger: #FF9DAB;
     --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
     color-scheme: dark;

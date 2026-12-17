@@ -39,8 +39,12 @@
   },
   "result": {
     "win": "Win",
-    "loss": "Loss",
-    "tie": "Tie"
+    "otWin": "Win OT",
+    "soWin": "Win SO",
+    "draw": "Draw",
+    "soLoss": "Loss SO",
+    "otLoss": "Loss OT",
+    "loss": "Loss"
   },
   "matches": {
     "title": "Matches, season {{season}}",
@@ -100,5 +104,24 @@
     "loading": "Loading matches",
     "error": "Couldn't load matches. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "resultTitle": {
+    "win": "Win",
+    "otWin": "Win in overtime",
+    "soWin": "Win in a shootout",
+    "draw": "Draw",
+    "soLoss": "Loss in a shootout",
+    "otLoss": "Loss in overtime",
+    "loss": "Loss"
+  },
+  "teamKind": {
+    "main": "Main team",
+    "select": "Select team",
+    "national": "National team"
+  },
+  "teamKindShort": {
+    "main": "Main",
+    "select": "Select",
+    "national": "National"
   }
 }

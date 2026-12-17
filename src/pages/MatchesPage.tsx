@@ -7,6 +7,7 @@ import { formatShortDate } from '../lib/format'
 import { ResultChip } from '../components/ResultChip'
 import { EmptyState, ErrorState, LoadingRows } from '../components/States'
 import { Icon } from '../components/Icon'
+import { TeamLabel } from '../components/TeamLabel'
 
 const score = (m: Match) => (m.scoreFor === undefined ? '' : `${m.scoreFor}–${m.scoreAgainst}`)
 
@@ -80,7 +81,7 @@ export function MatchesPage() {
                     <th scope="row">{m.opponent}</th>
                     <td>{m.homeAway && t(`homeAway.${m.homeAway}`)}</td>
                     <td>{m.competition && t(`competition.${m.competition}`)}</td>
-                    <td>{m.team}</td>
+                    <td><TeamLabel player={player} teamId={m.teamId} /></td>
                     <td><ResultChip result={result(m)} /></td>
                     <td className="num">{score(m)}</td>
                     {goalie ? (
@@ -116,6 +117,7 @@ export function MatchesPage() {
                   <span className="mr-date">{formatShortDate(m.date)}</span>
                   <span className="mr-main">
                     <span className="mr-opp">{m.opponent}</span>
+                    <TeamLabel player={player} teamId={m.teamId} hideMain />
                     <span className="mr-stats">
                       {goalie
                         ? t('matches.goalieLine', { saves: saves(m) ?? 0, pct: formatSavePct(savePct(m)) })

@@ -26,9 +26,26 @@ The real values live in [`src/styles/tokens.css`](../src/styles/tokens.css). Thi
 | `--c-select-bg` | #E3ECFA | #1B3352 | Selected rows, active filter chips |
 | `--c-win` / `-bg` | #0B6B3A / #DDF3E6 | #7EE0A6 / #143526 | "Win" chip |
 | `--c-loss` / `-bg` | #9E1027 / #FBE3E7 | #FF9DAB / #3E1821 | "Loss" chip |
-| `--c-tie` / `-bg` | #4A5D72 / #E6EBF1 | #C3CFDB / #22344A | "Tie" chip |
+| `--c-draw` / `-bg` | #7A5300 / #FFF0C2 | #FFD666 / #3A2F0B | "Draw" chip (yellow) |
 
-Win, loss and tie chips always show the word too, so colour is never the only signal.
+Result chips always show the word too, so colour is never the only signal:
+
+| Result | Chip | Colour |
+|---|---|---|
+| Win in regulation time | Win | Green |
+| Win in overtime | Win OT | Green |
+| Win in a shootout | Win SO | Green |
+| Draw (tied, no overtime or shootout) | Draw | Yellow |
+| Loss in a shootout | Loss SO | Red |
+| Loss in overtime | Loss OT | Red |
+| Loss in regulation time | Loss | Red |
+
+The score includes the deciding overtime or shootout goal, so a shootout win reads "4–3" with a "Win SO" chip.
+
+## Teams
+
+A player can play for several teams: their **main** (club) team, a **select** team and the **national** team.
+The team column shows the team's name. Select and national teams also get a small tag ("Select", "National"); national uses the blue-line colour so it stands out.
 
 ## Type
 
