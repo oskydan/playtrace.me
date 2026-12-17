@@ -155,6 +155,70 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 .th-filter.on { opacity: 1; color: var(--c-on-accent); background: var(--c-select); }
 .th-filter.on:hover { background: var(--c-select); color: var(--c-on-accent); }
 
+/* Spreadsheet editing */
+.table-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.btn:disabled { opacity: 0.45; cursor: default; border-color: var(--c-line); }
+.table-scroll:focus { outline: none; }
+.table-scroll:focus-visible { box-shadow: 0 0 0 2px var(--c-select); }
+.table-scroll { scroll-padding: 34px 0 68px 260px; }
+.data-table tbody td, .data-table tbody th { cursor: cell; }
+.data-table tbody .calc { cursor: default; }
+.data-table tbody tr.active-row > * { background: var(--c-select-bg); }
+.data-table tbody .active { box-shadow: inset 0 0 0 2px var(--c-select); }
+.data-table tbody .active.frozen-edge { box-shadow: inset 0 0 0 2px var(--c-select); }
+.data-table tbody .editing { padding: 0; overflow: visible; }
+.cell-editor { position: relative; }
+.cell-editor input {
+  font: inherit; color: var(--c-ink); background: var(--c-surface); width: 100%; min-width: 100%;
+  height: 36px; padding: 0 9px; border: 0; outline: 2px solid var(--c-select); outline-offset: -2px; border-radius: 0;
+  text-align: inherit; font-variant-numeric: tabular-nums;
+}
+.cell-editor input[aria-invalid='true'] { outline-color: var(--c-danger); }
+.cell-error {
+  position: absolute; top: 100%; left: 0; z-index: 5; margin-top: 2px; white-space: normal; width: max-content; max-width: 260px;
+  background: var(--c-danger); color: var(--c-surface); font-size: var(--text-xs); font-weight: 600; padding: 4px 8px; border-radius: 4px; text-align: left;
+}
+.data-table tbody tr.new-row > * { background: var(--c-surface); border-bottom: 2px solid var(--c-line); }
+.data-table tbody tr.new-row.dirty > * { background: var(--c-select-bg); }
+.data-table tbody tr.new-row .missing { box-shadow: inset 0 0 0 2px var(--c-danger); }
+.new-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--c-muted); font-style: italic; font-weight: 400; overflow: visible; }
+.data-table tbody tr.new-row th.col-opponent { overflow: visible; }
+.data-table tbody tr.new-row-note td { position: static; font-size: var(--text-xs); color: var(--c-muted); padding: 4px 10px; background: var(--c-select-bg); cursor: default; white-space: normal; }
+
+.toast-region { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; }
+.toast {
+  display: flex; gap: var(--space-4); align-items: center; padding: 10px 16px; border-radius: var(--radius);
+  background: var(--c-ink); color: var(--c-bg); font-size: var(--text-sm); font-weight: 600; box-shadow: var(--shadow-panel);
+}
+.toast .link-btn { color: var(--c-bg); text-decoration: underline; }
+
+/* Paste dialog */
+.paste-dialog {
+  width: min(1100px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: var(--space-5);
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-bg); color: var(--c-ink);
+  box-shadow: var(--shadow-panel);
+}
+.paste-dialog[open] { display: flex; flex-direction: column; gap: var(--space-3); }
+.paste-dialog::backdrop { background: rgb(14 35 56 / 0.45); }
+.pd-head h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.pd-input {
+  font: inherit; min-height: 200px; resize: vertical; padding: var(--space-3); color: var(--c-ink);
+  background: var(--c-surface); border: 2px dashed var(--c-line); border-radius: var(--radius);
+}
+.pd-scroll { overflow: auto; max-height: 50dvh; border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); }
+.pd-table { width: 100%; }
+.pd-table thead th { position: sticky; top: 0; z-index: 1; background: var(--c-head); padding: 6px; }
+.pd-map {
+  font: inherit; font-size: var(--text-xs); font-weight: 600; color: var(--c-ink); background: var(--c-surface);
+  border: 1px solid var(--c-line); border-radius: 4px; min-height: 28px; max-width: 150px;
+}
+.pd-table .pd-error { box-shadow: inset 0 0 0 2px var(--c-danger); color: var(--c-danger); font-weight: 600; }
+.pd-table .pd-unmapped { color: var(--c-muted); text-decoration: line-through; }
+.pd-table tr.pd-skip td:not(:first-child) { color: var(--c-muted); }
+.pd-table .chip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.pd-summary { margin: 0; font-weight: 600; }
+.pd-actions { display: flex; align-items: center; gap: var(--space-2); }
+
 /* Filter popover */
 .filter-popover {
   position: fixed; z-index: 50; background: var(--c-surface); color: var(--c-ink);
