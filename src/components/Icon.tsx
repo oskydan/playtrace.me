@@ -15,6 +15,14 @@ const paths = {
   redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
   paste: 'M9 4h6v3H9zM7 6H5v15h14V6h-2',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  columns: 'M4 5h16v14H4zM10 5v14M15 5v14',
+  bookmark: 'M7 4h10v16l-5-4-5 4z',
+  panel: 'M4 5h16v14H4zM14 5v14',
+  rowsComfortable: 'M4 7h16M4 17h16',
+  rowsCompact: 'M4 5h16M4 10h16M4 15h16M4 20h16',
+  group: 'M4 6h16M8 11h12M8 16h12M4 11v5',
 } as const
 
 export type IconName = keyof typeof paths

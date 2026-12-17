@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Match, Player } from '../data/types'
 import { newId, useMatchStore } from '../data/store'
 import { formatShortDate } from '../lib/format'
+import { usePersistentState } from '../lib/persist'
 import { Icon } from '../components/Icon'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { TeamLabel } from '../components/TeamLabel'
 import { columnById, columnsFor, type Column } from './columns'
+import { ColumnsMenu } from './ColumnsMenu'
+import { DEFAULT_LAYOUT, GROUP_OPTIONS, downloadText, groupRows, toCSV, visibleColumns, type GroupBy, type Layout, type SavedView } from './layout'
+import { MatchPanel } from './MatchPanel'
+import { SelectionBar, type BulkField } from './SelectionBar'
+import { ViewsMenu } from './ViewsMenu'
 import { averageCell, renderCell, totalCell } from './cells'
 import { FilterPopover, type FilterOption } from './FilterPopover'
 import { describeFilter, optionLabel } from './labels'
@@ -25,6 +33,8 @@ interface Props {
   /** Set by the page's "Paste rows" button. */
   pasteOpen: boolean
   onPasteOpenChange: (open: boolean) => void
+  /** Filters for the "Default view": the latest season. */
+  defaultFilters: Filters
 }
 
 const NEW = 'new'
@@ -33,14 +43,44 @@ type Editing = { mode: 'replace' | 'edit'; text: string; error?: string }
 type Notice = { text: string; undo?: boolean }
 
 const REQUIRED = ['date', 'opponent']
+/** Width of the checkbox column on the left. */
+const SEL_W = 64
+const DEFAULT_SORT: SortKey[] = [{ columnId: 'date', dir: 'desc' }]
 
-export function MatchTable({ player, allRows, rows, filters, onFiltersChange, sort, onSortChange, pasteOpen, onPasteOpenChange }: Props) {
+export function MatchTable({ player, allRows, rows, filters, onFiltersChange, sort, onSortChange, pasteOpen, onPasteOpenChange, defaultFilters }: Props) {
   const { t } = useTranslation()
   const store = useMatchStore()
-  const columns = useMemo(() => columnsFor(player).filter((c) => !c.hidden), [player])
+
+  // Layout (column order, hidden columns, row height, grouping) and saved views are remembered per position.
+  const statGroup = player.position === 'goalie' ? 'goalie' : 'skater'
+  const [layout, setLayout] = usePersistentState<Layout>(`playtrace.table.layout.${statGroup}`, DEFAULT_LAYOUT)
+  const [views, setViews] = usePersistentState<SavedView[]>(`playtrace.table.views.${statGroup}`, [])
+  const baseColumns = useMemo(() => columnsFor(player), [player])
+  const columns = useMemo(() => visibleColumns(baseColumns, layout), [baseColumns, layout])
   const totals = useMemo(() => computeTotals(rows, columns, player), [rows, columns, player])
   const [openFilter, setOpenFilter] = useState<{ id: string; anchor: HTMLElement } | null>(null)
   const closeFilter = useCallback(() => setOpenFilter(null), [])
+  const [menu, setMenu] = useState<{ kind: 'columns' | 'views'; anchor: HTMLElement } | null>(null)
+  const closeMenu = useCallback(() => setMenu(null), [])
+
+  // Groups with subtotals. Collapsed groups hide their rows.
+  const groups = useMemo(() => groupRows(rows, layout.groupBy, player), [rows, layout.groupBy, player])
+  const grouped = layout.groupBy !== 'none'
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const shownRows = useMemo(
+    () => (grouped ? groups.flatMap((g) => (collapsed.has(g.key) ? [] : g.rows)) : rows),
+    [grouped, groups, collapsed, rows],
+  )
+
+  // Selected matches. Only rows that are currently shown count.
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [anchorRow, setAnchorRow] = useState<string | null>(null)
+  const selectedRows = useMemo(() => rows.filter((m) => selected.has(m.id)), [rows, selected])
+  const [confirmDelete, setConfirmDelete] = useState<Match[] | null>(null)
+
+  // Side panel with one match's details.
+  const [panelId, setPanelId] = useState<string | null>(null)
+  const panelMatch = panelId ? rows.find((m) => m.id === panelId) : undefined
 
   // Spreadsheet state
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -61,7 +101,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
     return () => clearTimeout(timer)
   }, [notice])
 
-  const rowKeys = useMemo(() => [NEW, ...rows.map((m) => m.id)], [rows])
+  const rowKeys = useMemo(() => [NEW, ...shownRows.map((m) => m.id)], [shownRows])
   const draftMatch: Match = { id: NEW, playerId: player.id, date: '', opponent: '', ...draftDefaults, ...draft }
   const matchFor = (key: string): Match | undefined => (key === NEW ? draftMatch : rows.find((m) => m.id === key))
 
@@ -97,6 +137,76 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
   const moveTo = (row: string, col: string) => {
     if (cur?.row === NEW && row !== NEW && !saveDraft()) return
     setActive({ row, col })
+    // The open panel follows the row you are on.
+    if (panelId && row !== NEW) setPanelId(row)
+  }
+
+  const toggleSelect = (id: string, range: boolean) => {
+    const next = new Set(selected)
+    if (range && anchorRow) {
+      const ids = shownRows.map((m) => m.id)
+      const a = ids.indexOf(anchorRow)
+      const b = ids.indexOf(id)
+      if (a !== -1 && b !== -1) {
+        const on = !selected.has(id)
+        for (const x of ids.slice(Math.min(a, b), Math.max(a, b) + 1)) {
+          if (on) next.add(x)
+          else next.delete(x)
+        }
+        setSelected(next)
+        setAnchorRow(id)
+        return
+      }
+    }
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setSelected(next)
+    setAnchorRow(id)
+  }
+
+  const allShownSelected = shownRows.length > 0 && shownRows.every((m) => selected.has(m.id))
+  const someSelected = selectedRows.length > 0
+  const toggleAll = () => setSelected(allShownSelected ? new Set() : new Set(shownRows.map((m) => m.id)))
+
+  const bulkSet = (field: BulkField, value: string) => {
+    const key = ({ competition: 'competition', homeAway: 'homeAway', team: 'teamId', position: 'position' } as const)[field]
+    const before = selectedRows.filter((m) => m[key] !== value)
+    if (before.length === 0) return
+    const after = before.map((m) => ({ ...m, [key]: value }))
+    store.apply({ type: 'updateMany', before, after })
+    setNotice({ text: t('select.changed', { count: before.length }), undo: true })
+  }
+
+  const exportRows = (list: Match[]) => {
+    const day = new Date().toISOString().slice(0, 10)
+    const name = player.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    downloadText(`playtrace-${name}-${day}.csv`, toCSV(list, columns, player, t))
+    setNotice({ text: t('select.exported', { count: list.length }) })
+  }
+
+  const deleteRows = (list: Match[]) => {
+    store.apply({ type: 'delete', matches: list })
+    setSelected(new Set())
+    if (panelId && list.some((m) => m.id === panelId)) setPanelId(null)
+    setNotice({ text: t('select.deleted', { count: list.length }), undo: true })
+  }
+
+  const openPanel = (id: string) => {
+    setPanelId(id)
+    setActive((a) => ({ row: id, col: a?.col ?? columns[0].id }))
+  }
+  const panelIndex = panelMatch ? shownRows.findIndex((m) => m.id === panelMatch.id) : -1
+  const panelStep = (d: number) => {
+    const m = shownRows[panelIndex + d]
+    if (m) openPanel(m.id)
+  }
+
+  const applyView = (v: { filters: Filters; sort: SortKey[]; layout: Layout }) => {
+    onFiltersChange(v.filters)
+    onSortChange(v.sort)
+    setLayout(v.layout)
+    setCollapsed(new Set())
+    setMenu(null)
   }
 
   const move = (dRow: number, dCol: number) => {
@@ -163,6 +273,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
 
   const undo = () => {
     setEditing(null)
+    setNotice(null)
     store.undo()
   }
 
@@ -206,7 +317,8 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
         if (cur?.row === NEW) {
           setDraft({})
           setDraftMissing([])
-        }
+        } else if (panelId) setPanelId(null)
+        else if (someSelected) setSelected(new Set())
         return
       case 'Delete':
       case 'Backspace':
@@ -215,6 +327,11 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           writeCell(cur.row, cur.col, '')
         }
         return
+    }
+    if (e.key === ' ' && cur && cur.row !== NEW) {
+      e.preventDefault()
+      toggleSelect(cur.row, e.shiftKey)
+      return
     }
     if (cur && e.key.length === 1) {
       e.preventDefault()
@@ -262,11 +379,12 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
   // Left offsets for the frozen columns (date, opponent).
   const frozenLeft = useMemo(() => {
     const out: Record<string, number> = {}
-    let left = 0
+    let left = SEL_W
     for (const c of columns) if (c.frozen) { out[c.id] = left; left += c.width }
     return out
   }, [columns])
   const lastFrozen = columns.filter((c) => c.frozen).at(-1)?.id
+  const frozenLeftWidth = columns.filter((c) => c.frozen).reduce((w, c) => w + c.width, 0)
 
   const label = (c: Column) => t(`columns.${c.id}`)
   const longLabel = (c: Column) => t(`columnTitles.${c.id}`, { defaultValue: label(c) })
@@ -352,18 +470,126 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
 
   const draftEmpty = Object.keys(draft).length === 0
 
+  const selStyle = { left: 0, width: SEL_W, minWidth: SEL_W, maxWidth: SEL_W }
+  const frozenCount = columns.filter((c) => c.frozen).length
+  const groupLabel = (key: string) => {
+    if (!key) return t('layout.noValue')
+    switch (layout.groupBy) {
+      case 'team': return <TeamLabel player={player} teamId={key} />
+      case 'competition': return t(`competition.${key}`)
+      default: return key
+    }
+  }
+  const toggleGroup = (key: string) => {
+    const next = new Set(collapsed)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    setCollapsed(next)
+  }
+
+  const matchRow = (m: Match) => {
+    const isSel = selected.has(m.id)
+    return (
+      <tr key={m.id} className={[cur?.row === m.id ? 'active-row' : '', isSel ? 'selected' : '', panelId === m.id ? 'in-panel' : ''].filter(Boolean).join(' ')}>
+        <td className="sel frozen" style={selStyle}>
+          <span className="sel-inner">
+            <input
+              type="checkbox"
+              tabIndex={-1}
+              checked={isSel}
+              aria-label={t('select.row', { date: formatShortDate(m.date), opponent: m.opponent })}
+              onClick={(e) => toggleSelect(m.id, e.shiftKey)}
+              onChange={() => {}}
+            />
+            <button
+              className="row-open"
+              tabIndex={-1}
+              aria-label={t('panel.open', { opponent: m.opponent })}
+              title={t('panel.openTitle')}
+              onClick={() => (panelId === m.id ? setPanelId(null) : openPanel(m.id))}
+            >
+              <Icon name="panel" size={14} />
+            </button>
+          </span>
+        </td>
+        {columns.map((c) =>
+          c.id === 'opponent' ? (
+            <th key={c.id} scope="row" {...cellProps(c, m.id)}>{cellContent(c, m.id, m)}</th>
+          ) : (
+            <td key={c.id} {...cellProps(c, m.id, c.id === 'points' || c.id === 'savePct' ? 'strong' : '')}>
+              {cellContent(c, m.id, m)}
+            </td>
+          ),
+        )}
+      </tr>
+    )
+  }
+
   return (
-    <div className="match-table">
-      <div className="table-actions">
-        <button className="btn" onClick={undo} disabled={!store.canUndo} title={t('edit.undoShortcut')}>
-          <Icon name="undo" size={16} />{t('edit.undo')}
-        </button>
-        <button className="btn" onClick={store.redo} disabled={!store.canRedo} title={t('edit.redoShortcut')}>
-          <Icon name="redo" size={16} />{t('edit.redo')}
-        </button>
-        <span className="hint">{t('edit.keyboardHelp')}</span>
-        {activeFilters.length === 0 && <span className="hint filter-count">{t('table.shown', { shown: rows.length, total: allRows.length })}</span>}
-      </div>
+    <div className={`match-table density-${layout.density}`}>
+      {someSelected ? (
+        <SelectionBar
+          count={selectedRows.length}
+          player={player}
+          onSet={bulkSet}
+          onExport={() => exportRows(selectedRows)}
+          onDelete={() => setConfirmDelete(selectedRows)}
+          onClear={() => setSelected(new Set())}
+        />
+      ) : (
+        <div className="table-actions">
+          <button className="btn" onClick={undo} disabled={!store.canUndo} title={t('edit.undoShortcut')}>
+            <Icon name="undo" size={16} />{t('edit.undo')}
+          </button>
+          <button className="btn" onClick={store.redo} disabled={!store.canRedo} title={t('edit.redoShortcut')}>
+            <Icon name="redo" size={16} />{t('edit.redo')}
+          </button>
+          <span className="ta-sep" aria-hidden="true" />
+          <label className="select-wrap">
+            <span className="visually-hidden">{t('layout.groupBy')}</span>
+            <select value={layout.groupBy} onChange={(e) => { setLayout({ ...layout, groupBy: e.target.value as GroupBy }); setCollapsed(new Set()) }}>
+              {GROUP_OPTIONS.map((g) => <option key={g} value={g}>{t(`layout.group.${g}`)}</option>)}
+            </select>
+            <Icon name="chevron" size={16} />
+          </label>
+          <button
+            className="btn"
+            aria-expanded={menu?.kind === 'columns'}
+            onClick={(e) => { const anchor = e.currentTarget; setMenu((m) => (m?.kind === 'columns' ? null : { kind: 'columns', anchor })) }}
+          >
+            <Icon name="columns" size={16} />{t('layout.columns')}
+          </button>
+          <button
+            className="btn"
+            aria-expanded={menu?.kind === 'views'}
+            onClick={(e) => { const anchor = e.currentTarget; setMenu((m) => (m?.kind === 'views' ? null : { kind: 'views', anchor })) }}
+          >
+            <Icon name="bookmark" size={16} />{t('layout.views')}
+          </button>
+          <div className="seg" role="radiogroup" aria-label={t('layout.rowHeight')}>
+            {(['comfortable', 'compact'] as const).map((d) => (
+              <button
+                key={d}
+                role="radio"
+                aria-checked={layout.density === d}
+                title={t(`layout.density.${d}`)}
+                aria-label={t(`layout.density.${d}`)}
+                onClick={() => setLayout({ ...layout, density: d })}
+              >
+                <Icon name={d === 'compact' ? 'rowsCompact' : 'rowsComfortable'} size={16} />
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn"
+            aria-pressed={!!panelMatch}
+            onClick={() => (panelMatch ? setPanelId(null) : (cur && cur.row !== NEW ? openPanel(cur.row) : shownRows[0] && openPanel(shownRows[0].id)))}
+          >
+            <Icon name="panel" size={16} />{t('panel.button')}
+          </button>
+          {activeFilters.length === 0 && <span className="hint filter-count">{t('table.shown', { shown: rows.length, total: allRows.length })}</span>}
+        </div>
+      )}
 
       {activeFilters.length > 0 && (
         <div className="filter-bar">
@@ -390,12 +616,25 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
         tabIndex={0}
         role="region"
         aria-label={t('nav.matches')}
+        aria-describedby="grid-help"
         onKeyDown={onGridKeyDown}
         onPaste={onGridPaste}
       >
         <table className="data-table grid">
           <thead>
             <tr>
+              <th scope="col" className="sel frozen" style={selStyle}>
+                <span className="sel-inner">
+                  <input
+                    type="checkbox"
+                    checked={allShownSelected}
+                    ref={(el) => { if (el) el.indeterminate = someSelected && !allShownSelected }}
+                    onChange={toggleAll}
+                    aria-label={t('select.all')}
+                    title={t('select.all')}
+                  />
+                </span>
+              </th>
               {columns.map((c) => {
                 const s = sort.find((x) => x.columnId === c.id)
                 const filtered = isFilterActive(filters[c.id])
@@ -427,6 +666,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           </thead>
           <tbody>
             <tr className={`new-row ${draftEmpty ? 'empty' : 'dirty'}`}>
+              <td className="sel frozen" style={selStyle} />
               {columns.map((c) => {
                 const showHint = draftEmpty && c.id === 'opponent' && !(cur?.row === NEW && cur.col === c.id && editing)
                 const Tag = c.id === 'opponent' ? 'th' : 'td'
@@ -439,25 +679,49 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
             </tr>
             {!draftEmpty && (
               <tr className="new-row-note" aria-live="polite">
-                <td colSpan={columns.length}>{t('edit.newRowSaveHint')}</td>
+                <td colSpan={columns.length + 1}>{t('edit.newRowSaveHint')}</td>
               </tr>
             )}
-            {rows.map((m) => (
-              <tr key={m.id} className={cur?.row === m.id ? 'active-row' : undefined}>
-                {columns.map((c) =>
-                  c.id === 'opponent' ? (
-                    <th key={c.id} scope="row" {...cellProps(c, m.id)}>{cellContent(c, m.id, m)}</th>
-                  ) : (
-                    <td key={c.id} {...cellProps(c, m.id, c.id === 'points' || c.id === 'savePct' ? 'strong' : '')}>
-                      {cellContent(c, m.id, m)}
-                    </td>
-                  ),
-                )}
-              </tr>
-            ))}
+            {grouped
+              ? groups.map((g) => {
+                  const open = !collapsed.has(g.key)
+                  const sub = computeTotals(g.rows, columns, player)
+                  return (
+                    <Fragment key={g.key || '—'}>
+                      <tr className="group-row">
+                        <td className="sel frozen" style={selStyle}>
+                          <button
+                            className={`group-toggle ${open ? 'open' : ''}`}
+                            aria-expanded={open}
+                            aria-label={t(open ? 'layout.collapse' : 'layout.expand', { group: g.key || t('layout.noValue') })}
+                            onClick={() => toggleGroup(g.key)}
+                          >
+                            <Icon name="chevron" size={14} />
+                          </button>
+                        </td>
+                        <th
+                          scope="rowgroup"
+                          colSpan={frozenCount}
+                          className="frozen frozen-edge group-label"
+                          style={{ left: SEL_W, width: frozenLeftWidth, minWidth: frozenLeftWidth, maxWidth: frozenLeftWidth }}
+                        >
+                          <span className="gl-name">{groupLabel(g.key)}</span>
+                          <span className="gl-count">{t('table.matchCount', { count: g.rows.length })}</span>
+                        </th>
+                        {columns.slice(frozenCount).map((c) => (
+                          <td key={c.id} className={[c.align === 'right' ? 'num' : '', `col-${c.id}`].join(' ')} style={{ minWidth: c.width }}>
+                            {totalCell(c, sub, t)}
+                          </td>
+                        ))}
+                      </tr>
+                      {open && g.rows.map(matchRow)}
+                    </Fragment>
+                  )
+                })
+              : rows.map(matchRow)}
             {rows.length === 0 && (
               <tr>
-                <td className="no-results" colSpan={columns.length}>
+                <td className="no-results" colSpan={columns.length + 1}>
                   {t('table.noResults')}{' '}
                   <button className="link-btn" onClick={() => onFiltersChange({})}>{t('table.clearAll')}</button>
                 </td>
@@ -466,9 +730,11 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           </tbody>
           <tfoot>
             <tr className="tot">
+              <td className="sel frozen" style={selStyle} />
               {columns.map((c) => <td key={c.id} {...cellProps(c)}>{totalCell(c, totals, t)}</td>)}
             </tr>
             <tr className="avg">
+              <td className="sel frozen" style={selStyle} />
               {columns.map((c) => <td key={c.id} {...cellProps(c)}>{averageCell(c, totals, t)}</td>)}
             </tr>
           </tfoot>
@@ -480,6 +746,7 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           </datalist>
         ))}
       </div>
+      <p id="grid-help" className="hint">{t('edit.keyboardHelp')}</p>
 
       <div className="toast-region" aria-live="polite">
         {notice && (
@@ -489,6 +756,53 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
           </div>
         )}
       </div>
+
+      {panelMatch && (
+        <MatchPanel
+          key={panelMatch.id}
+          match={panelMatch}
+          player={player}
+          onClose={() => { setPanelId(null); focusGrid() }}
+          onPrev={panelIndex > 0 ? () => panelStep(-1) : undefined}
+          onNext={panelIndex !== -1 && panelIndex < shownRows.length - 1 ? () => panelStep(1) : undefined}
+          onUpdate={(before, after) => store.apply({ type: 'update', before, after })}
+          onDelete={(m) => setConfirmDelete([m])}
+        />
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title={t('select.confirmTitle', { count: confirmDelete.length })}
+          confirmLabel={t('select.confirmDelete', { count: confirmDelete.length })}
+          cancelLabel={t('paste.cancel')}
+          onConfirm={() => deleteRows(confirmDelete)}
+          onClose={() => { setConfirmDelete(null); focusGrid() }}
+        >
+          <p>
+            {confirmDelete.length === 1
+              ? t('select.confirmOne', { date: formatShortDate(confirmDelete[0].date), opponent: confirmDelete[0].opponent })
+              : t('select.confirmMany', { count: confirmDelete.length })}
+          </p>
+          <p className="hint">{t('select.confirmUndo')}</p>
+        </ConfirmDialog>
+      )}
+
+      {menu?.kind === 'columns' && <ColumnsMenu anchor={menu.anchor} base={baseColumns} layout={layout} onChange={setLayout} onClose={closeMenu} />}
+      {menu?.kind === 'views' && (
+        <ViewsMenu
+          anchor={menu.anchor}
+          views={views}
+          onApply={applyView}
+          onApplyDefault={() => applyView({ filters: defaultFilters, sort: DEFAULT_SORT, layout: DEFAULT_LAYOUT })}
+          onSave={(name) => {
+            const v: SavedView = { id: newId(), name, filters, sort, layout }
+            setViews([...views.filter((x) => x.name !== name), v])
+            setNotice({ text: t('layout.viewSaved', { name }) })
+          }}
+          onDelete={(id) => setViews(views.filter((v) => v.id !== id))}
+          onClose={closeMenu}
+        />
+      )}
 
       {openFilter && (
         <FilterPopover

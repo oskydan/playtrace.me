@@ -25,13 +25,8 @@ export function MatchesPage() {
 
   // Filters start on the latest season. `null` means "not changed yet".
   const [filterState, setFilterState] = useState<{ playerId: string; filters: Filters } | null>(null)
-  const filters: Filters = useMemo(
-    () =>
-      filterState && filterState.playerId === player.id
-        ? filterState.filters
-        : seasons[0] ? { season: { kind: 'set', values: [seasons[0]] } } : {},
-    [filterState, player.id, seasons],
-  )
+  const defaultFilters = useMemo<Filters>(() => (seasons[0] ? { season: { kind: 'set', values: [seasons[0]] } } : ({} as Filters)), [seasons])
+  const filters: Filters = filterState && filterState.playerId === player.id ? filterState.filters : defaultFilters
   const setFilters = (f: Filters) => setFilterState({ playerId: player.id, filters: f })
   const [sort, setSort] = useState<SortKey[]>([{ columnId: 'date', dir: 'desc' }])
   const [pasteOpen, setPasteOpen] = useState(false)
@@ -94,6 +89,7 @@ export function MatchesPage() {
               onSortChange={setSort}
               pasteOpen={pasteOpen}
               onPasteOpenChange={setPasteOpen}
+              defaultFilters={defaultFilters}
             />
           </div>
 
