@@ -1,6 +1,6 @@
 /** "Forward" and "Defence" are for when the side doesn't matter, as often with younger teams. */
-export type Position = 'forward' | 'center' | 'leftWing' | 'rightWing' | 'defence' | 'leftDefence' | 'rightDefence' | 'goalie'
-export const POSITIONS: Position[] = ['forward', 'center', 'leftWing', 'rightWing', 'defence', 'leftDefence', 'rightDefence', 'goalie']
+export type Position = 'forward' | 'leftWing' | 'rightWing' | 'center' | 'leftDefence' | 'rightDefence' | 'goalie'
+export const POSITIONS: Position[] = ['forward', 'leftWing', 'rightWing', 'center', 'leftDefence', 'rightDefence', 'goalie']
 export type HomeAway = 'home' | 'away'
 export type Competition = 'league' | 'cup' | 'tournament' | 'friendly'
 /** How the match ended. A draw is a tie that was not decided in overtime or a shootout. */

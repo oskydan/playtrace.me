@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { Select } from '../components/Select'
 import { columnById } from './columns'
 import { optionLabel } from './labels'
+import { positionOption } from './positionOption'
 
 /** Fields that make sense to change for many matches at once, and their choices. */
 export const BULK_FIELDS = ['competition', 'homeAway', 'team', 'position'] as const
@@ -53,7 +54,7 @@ export function SelectionBar({ count, player, onSet, onExport, onDelete, onClear
         <Select
           label={t('select.value')}
           value={current}
-          options={choices.map((v) => ({ value: v, label: label(field, v) }))}
+          options={choices.map((v) => (field === 'position' ? positionOption(v, t) : { value: v, label: label(field, v) }))}
           onChange={setValue}
           width={200}
         />

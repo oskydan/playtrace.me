@@ -470,38 +470,6 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 .option-list button svg { color: var(--c-select); flex: none; }
 .pd-table thead .select-btn { font-weight: 600; }
 
-/* Position picker: half an ice rink with the spots where each player stands. */
-.filter-popover.rink-pop { padding: var(--space-3); gap: var(--space-2); }
-.rink-picker { display: flex; flex-direction: column; gap: var(--space-2); }
-.rink { position: relative; width: 100%; aspect-ratio: 1; }
-.rink svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.rink-ice { fill: var(--rink-ice); }
-.rink-red-fill { fill: var(--rink-red); }
-.rink-red-line { stroke: var(--rink-red); stroke-width: 1.5; }
-.rink-blue-fill { fill: var(--rink-blue); }
-.rink-blue-line { stroke: var(--rink-blue); stroke-width: 1.5; }
-.rink-crease { fill: var(--rink-crease); stroke: var(--rink-red); stroke-width: 1.2; }
-.rink-net { fill: none; stroke: var(--rink-red); stroke-width: 2; }
-.rink-boards { stroke: var(--rink-boards); stroke-width: 3; }
-.rink-spot {
-  all: unset; box-sizing: border-box; position: absolute; transform: translate(-50%, -16px);
-  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; border-radius: 6px;
-}
-.rink-dot {
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em;
-  background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
-}
-.rink-name {
-  font-size: 0.6875rem; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--c-ink);
-  padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--rink-ice) 85%, transparent);
-}
-/* The goalie stands in the crease, so the name goes beside the dot and leaves the net visible. */
-.rink-spot-side { flex-direction: row; gap: 6px; transform: translate(-16px, -50%); }
-.rink-spot:hover .rink-dot { border-color: var(--c-select); color: var(--c-select); }
-.rink-spot:focus-visible { outline: none; }
-.rink-spot:focus-visible .rink-dot { outline: 2px solid var(--c-select); outline-offset: 2px; }
-.rink-spot[aria-pressed='true'] .rink-dot { background: var(--c-select); border-color: var(--c-select); color: var(--c-surface); }
-.rink-spot[aria-pressed='true'] .rink-name { font-weight: 700; }
-.rink-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* Positions in a list: the short code lines up in its own column before the name. */
+.pos-option { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.pos-code { display: inline-block; min-width: 2.2em; font-weight: 700; color: var(--c-muted); }

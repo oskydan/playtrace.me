@@ -70,7 +70,7 @@ describe('parseCell', () => {
     expect(parseCell('position', 'rightWing', leo)).toEqual({ ok: true, patch: { position: 'rightWing' } })
     expect(parseCell('position', 'left', leo)).toEqual({ ok: false, error: 'position' })
     expect(parseCell('position', 'F', leo)).toEqual({ ok: true, patch: { position: 'forward' } })
-    expect(parseCell('position', 'defense', leo)).toEqual({ ok: true, patch: { position: 'defence' } })
+    expect(parseCell('position', 'LD', leo)).toEqual({ ok: true, patch: { position: 'leftDefence' } })
   })
 })
 
