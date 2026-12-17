@@ -641,10 +641,15 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                 return (
                   <th key={c.id} scope="col" aria-sort={s ? (s.dir === 'asc' ? 'ascending' : 'descending') : undefined} {...cellProps(c)}>
                     <div className={`th-inner ${c.align === 'right' ? 'th-right' : ''}`}>
-                      <button className="th-sort" title={longLabel(c)} onClick={(e) => onSortClick(c, e)}>
+                      <button className="th-sort" aria-describedby={`help-${c.id}`} onClick={(e) => onSortClick(c, e)}>
                         {label(c)}
                         {s && <Icon name={s.dir === 'asc' ? 'arrowUp' : 'arrowDown'} size={12} />}
                       </button>
+                      <span id={`help-${c.id}`} role="tooltip" className="th-tip">
+                        <strong>{longLabel(c)}</strong>
+                        <span>{t(`columnHelp.${c.id}`, { defaultValue: '' })}</span>
+                        <span className="th-tip-hint">{t('table.sortHint')}</span>
+                      </span>
                       {c.filterable && (
                         <button
                           className={`th-filter ${filtered ? 'on' : ''}`}
