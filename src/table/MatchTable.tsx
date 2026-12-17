@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Popover } from '../components/Popover'
 import { OptionList, Select } from '../components/Select'
+import { RinkPicker } from '../components/RinkPicker'
 import { TeamLabel } from '../components/TeamLabel'
 import { columnById, columnsFor, type Column } from './columns'
 import { ColumnsMenu } from './ColumnsMenu'
@@ -507,15 +508,20 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                 anchor={editing.anchor}
                 onClose={cancelEdit}
                 label={longLabel(c)}
-                width={Math.max(200, c.width)}
-                initialFocus="[aria-selected='true']"
-                className="select-pop"
+                width={c.id === 'position' ? 340 : Math.max(200, c.width)}
+                initialFocus={c.id === 'position' ? "[aria-pressed='true']" : "[aria-selected='true']"}
+                className={c.id === 'position' ? 'rink-pop' : 'select-pop'}
               >
-                <OptionList
-                  value={editing.text}
-                  options={[{ value: '', label: t('edit.notSet') }, ...choices.map((v) => ({ value: v, label: optionLabel(c, v, player, t) }))]}
-                  onPick={pickListValue}
-                />
+                {c.id === 'position' ? (
+                  // Positions are picked on a drawing of half the ice, where each player stands.
+                  <RinkPicker value={editing.text} onPick={pickListValue} />
+                ) : (
+                  <OptionList
+                    value={editing.text}
+                    options={[{ value: '', label: t('edit.notSet') }, ...choices.map((v) => ({ value: v, label: optionLabel(c, v, player, t) }))]}
+                    onPick={pickListValue}
+                  />
+                )}
               </Popover>
             )}
           </>

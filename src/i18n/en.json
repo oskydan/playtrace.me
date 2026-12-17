@@ -341,5 +341,10 @@
     "goalsAgainst": "Goals let in while in net.",
     "minutes": "Minutes the goalie played.",
     "notes": "Anything worth remembering about the match."
+  },
+  "rink": {
+    "label": "Position on the ice",
+    "hint": "Your own goal is at the bottom.",
+    "clear": "Clear position"
   }
 }
