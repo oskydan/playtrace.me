@@ -12,6 +12,20 @@ import './index.css'
 import './i18n'
 import App from './App.tsx'
 import { MatchStoreProvider } from './data/store'
+import { registerSW } from 'virtual:pwa-register'
+
+// The app keeps a copy of itself for offline use. When a newer version is published,
+// switch to it straight away instead of showing the old copy until the next visit.
+// Matches are saved as soon as they change, so the reload loses nothing.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, registration) {
+    if (!registration) return
+    const check = () => { if (navigator.onLine) void registration.update() }
+    setInterval(check, 30 * 60 * 1000)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check() })
+  },
+})
 
 // Apply the saved theme before the first paint, so dark mode doesn't flash.
 const savedTheme = localStorage.getItem('playtrace.theme')
