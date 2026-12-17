@@ -54,7 +54,8 @@
     "empty": "No matches yet. Add your first match and its stats will appear here.",
     "previewNote": "Invented example data. Click a column name to sort, or the funnel to filter.",
     "goalieLine": "{{saves}} saves, {{pct}}",
-    "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P"
+    "skaterLine": "{{goals}} G, {{assists}} A, {{points}} P",
+    "titleSeasons": "Matches, {{count}} seasons"
   },
   "columns": {
     "date": "Date",
@@ -180,7 +181,10 @@
       "until": "until {{to}}",
       "contains": "contains “{{text}}”",
       "nSelected": "{{count}} selected"
-    }
+    },
+    "seasonOne": "Season {{season}}",
+    "seasonsMany": "{{count}} seasons",
+    "seasons": "Seasons"
   },
   "edit": {
     "newRowHint": "New match: type a date, or paste rows from Excel",
