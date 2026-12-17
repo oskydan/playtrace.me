@@ -648,7 +648,6 @@ export function MatchTable({ player, allRows, rows, filters, onFiltersChange, so
                       <span id={`help-${c.id}`} role="tooltip" className="th-tip">
                         <strong>{longLabel(c)}</strong>
                         <span>{t(`columnHelp.${c.id}`, { defaultValue: '' })}</span>
-                        <span className="th-tip-hint">{t('table.sortHint')}</span>
                       </span>
                       {c.filterable && (
                         <button

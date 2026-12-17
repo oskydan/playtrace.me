@@ -166,7 +166,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 }
 .th-right .th-tip { left: auto; right: -4px; }
 .th-tip strong { font-size: var(--text-sm); font-weight: 700; }
-.th-tip-hint { opacity: 0.7; margin-top: 2px; }
 .th-sort:hover ~ .th-tip, .th-sort:focus-visible ~ .th-tip { opacity: 1; visibility: visible; }
 .data-table thead th:has(.th-sort:hover), .data-table thead th:has(.th-sort:focus-visible) { z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .th-tip { transition: none; } }

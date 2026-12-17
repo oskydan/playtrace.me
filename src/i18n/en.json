@@ -180,8 +180,7 @@
       "until": "until {{to}}",
       "contains": "contains “{{text}}”",
       "nSelected": "{{count}} selected"
-    },
-    "sortHint": "Click to sort. Shift+click adds a second sort."
+    }
   },
   "edit": {
     "newRowHint": "New match: type a date, or paste rows from Excel",
