@@ -1,0 +1,13 @@
+// Hosting settings for Cloudflare. The app is a set of static files (built into "dist"),
+// served by Cloudflare. No passwords or secret keys belong in this file.
+{
+  "name": "playtrace-me",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Send every unknown address (like /matches) to the app, which shows the right page.
+    "not_found_handling": "single-page-application"
+  },
+  // Give each pull request its own preview link.
+  "preview_urls": true
+}
