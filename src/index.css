@@ -449,3 +449,4 @@ tr.in-panel .row-open { color: var(--c-on-accent); background: var(--c-select); 
 /* An open editor sits above the neighbouring cells, including the frozen ones. */
 .data-table tbody .editing { z-index: 5; }
 .data-table tbody .editing:not(.frozen) { position: relative; }
+.data-table .col-date { padding-left: 4px; }
